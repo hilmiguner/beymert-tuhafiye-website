@@ -214,3 +214,13 @@ Kanıt operatör çıktısından alınmıştır; ikinci bağımsız kopya henüz
 ## 30 Kasım — ikinci yerel yedek kanıtı
 
 Operatör Robocopy ile OneDrive yerel klasörüne 448 dosyayı (447 görsel ve manifest) kopyaladı; FAILED=0, Mismatch=0. Offline doğrulama: BACKUP_FILES=447, BACKUP_BYTES=737647552, SOURCE_ETAG_MD5_MATCH=PASS, SHA256_VERIFICATION=PASS, SECOND_BACKUP_STATUS=PASS. MANIFEST_SHA256=e7530399ad3ccc13be64c3ff64ec75f81d04ed75d8f3202057dee74d449248f2 ilk kopyayla eşleşti. OneDrive bulut senkronizasyonu henüz bağımsız olarak teyit edilmedi. Silme yetkisi verilmedi; Storage değişikliği yok. CI/merge ertelendi.
+
+
+## 30 Kasım — OneDrive senkronizasyonu ve silme öncesi denetim
+
+- Operatör OneDrive bulut senkronizasyonunun tamamlandığını bildirdi. İki yerel kopyanın doğrulaması daha önce PASS; bulut tamamlanma bilgisi operatör beyanıdır.
+- Sabit yedek manifestindeki 447 nesnenin tamamı Storage'da mevcut; boyut/ETag farkı 0, güncel media_assets doğrudan referansı 0, toplam 737647552 bayt. 565 mevcut medya kaydı (455 optimize, 110 legacy); eksik master 0, eksik türev 0.
+- Public şemadaki metin/JSON içeren 10 tablonun satır içeriklerinde 447 dosya adının hiçbiri bulunmadı. Main üzerindeki 4 statik içerik ve 5 public veri kaynağı dosyasında da bu adlara eşleşme yok. Harici linkler veya geçmiş dağıtımlar tamamen taranmış değildir.
+- Aynı klasörde en yakın media_assets.created_at üzerinden 447 eski orijinalin 447 farklı optimize kayıtla eşleştiği görüldü; 444 fark <=1 saniye, tamamı <=10 saniye, maksimum 6,219 saniye. Bu güçlü tarihsel eşleşme kanıtı olup piksel eşitliği değildir.
+- Beklenen fiziksel Storage azalması 737647552 bayt (~703,48 MiB); yaklaşık 348,06 MiB kalır (başka değişiklik olmazsa). Faturalandırılan dönem ortalaması aynı anda düşmeyebilir.
+- **Silme yetkisi henüz verilmedi.** Yalnız doğrulanmış sabit manifestteki 447 orijinal hedeflenebilir; 110 aktif legacy ve 1365 optimize nesne korunur. Storage API ile küçük partiler, işlem öncesi referans kontrolü ve işlem sonrası yeniden sayım; SQL ile storage.objects silmek yasaktır. Hata olursa durdur, yerel yedekten geri yükleme mümkün. CI/merge yok.
