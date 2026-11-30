@@ -188,3 +188,12 @@ harcamaları ayrı izlenmelidir.
 - **Ödünleşim:** 110 eski dosyanın toplamı 213,7 MiB, ortalaması 1,94 MiB. Doğrudan PNG gönderimi geçici olarak ağ trafiğini ve LCP'yi artırabilir. **Kalıcı çözüm**, admin panelinde bunları parti parti WebP'ye optimize edip medya kayıtlarına geçirmek ve yeni yükleme uyumluluk yolunu incelemektir; bunu production'da açık operatör onayı ve geri dönüş planı olmadan yapmayın.
 - Bu değişiklik geçmiş kullanım birimlerini silmez; 30 günlük kullanım penceresi zamanla güncellendikçe değer değişir. 27 Kasım sıçramasının kesin kaynak kırılımı mevcut kayıtlardan doğrulanmamıştır.
 - **1 Aralık politikası:** Taslak PR; `[skip ci]` ile Actions tetiklenmez. 1 Aralık'ta diğer bekleyen değişikliklerle birlikte tek CI doğrulaması ve açık merge onayı. Preview HTML'de katalog ve ürün detaylarında hiçbir `/_next/image` URL'si kalmadığını ayrıca kontrol edin.
+
+
+## 30 Kasım — orijinal görsellerin yedekleme kapısı
+
+- Salt okunur envanter: 447 eski, media_assets tarafından doğrudan referanslanmayan orijinal, 737.647.552 bayt (703,48 MiB). 443 ürün, 3 konsept, 1 galeri. Tüm boyut ve MD5 biçimli ETag değerleri mevcut. 455 optimize master için 640/1200/master nesne sayımı eksiksiz; her eski dosyanın birebir eşleşmesi henüz doğrulanmış değildir.
+- `scripts/ops/backup-beymert-originals-20261130.mjs` Node.js 22+ bağımlılıksız, sabit 447 yol/boyut/ETag içeren read-only araçtır. Public Supabase URL'lerine GET; Vercel Image Optimization, API anahtarı, DB/Storage yazma/silme yoktur.
+- Varsayılan hedef Documents/Beymert-Backup/cms-originals-20261130. İndirilen her dosya boyut ve kaynak ETag/MD5 ile doğrulanır, SHA-256 listesi backup-manifest.json'a kaydedilir. Mevcut dosya doğrulanır; çakışmada üzerine yazılmaz. Hata durumunda işlem durur, yeniden çalıştırma güvenli devam eder.
+- Çalıştırma: `node scripts/ops/backup-beymert-originals-20261130.mjs` ardından `node scripts/ops/backup-beymert-originals-20261130.mjs --verify-only`. İkinci kopyayı ayrı diske veya OneDrive'a kopyala; `--dir <path> --verify-only` ile doğrula. Yedek PASS, tek başına silme yetkisi değildir. İki doğrulanmış kopya, canlı referanslar, WebP bütünlüğü ve açık kullanıcı silme onayı ayrı kapılardır.
+- Gerçek yerel yedek henüz operatör tarafından oluşturulmamıştır. DB/Storage üzerinde değişiklik yok. [skip ci]; 1 Aralık planı korunur.
