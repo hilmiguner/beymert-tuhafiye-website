@@ -197,3 +197,15 @@ harcamaları ayrı izlenmelidir.
 - Varsayılan hedef Documents/Beymert-Backup/cms-originals-20261130. İndirilen her dosya boyut ve kaynak ETag/MD5 ile doğrulanır, SHA-256 listesi backup-manifest.json'a kaydedilir. Mevcut dosya doğrulanır; çakışmada üzerine yazılmaz. Hata durumunda işlem durur, yeniden çalıştırma güvenli devam eder.
 - Çalıştırma: `node scripts/ops/backup-beymert-originals-20261130.mjs` ardından `node scripts/ops/backup-beymert-originals-20261130.mjs --verify-only`. İkinci kopyayı ayrı diske veya OneDrive'a kopyala; `--dir <path> --verify-only` ile doğrula. Yedek PASS, tek başına silme yetkisi değildir. İki doğrulanmış kopya, canlı referanslar, WebP bütünlüğü ve açık kullanıcı silme onayı ayrı kapılardır.
 - Gerçek yerel yedek henüz operatör tarafından oluşturulmamıştır. DB/Storage üzerinde değişiklik yok. [skip ci]; 1 Aralık planı korunur.
+
+
+## 30 Kasım — ilk yerel yedek kanıtı
+
+Operatörün paylaştığı Node.js çıktısına göre indirme ve ayrı çevrimdışı doğrulama tamamlandı:
+
+- BACKUP_FILES=447; BACKUP_BYTES=737647552
+- SOURCE_ETAG_MD5_MATCH=PASS; SHA256_RECORDED=PASS; SHA256_VERIFICATION=PASS
+- Her iki çalıştırmada MANIFEST_SHA256=e7530399ad3ccc13be64c3ff64ec75f81d04ed75d8f3202057dee74d449248f2
+- REMOTE_WRITES=0; REMOTE_DELETES=0; BACKUP_STATUS=PASS
+
+Kanıt operatör çıktısından alınmıştır; ikinci bağımsız kopya henüz doğrulanmadı. OneDrive veya ayrı fiziksel diske kopyalama, çevrimdışı hash doğrulaması ve bulut kullanılıyorsa senkronizasyonun tamamlanması bekleniyor. Canlı referanslar ve WebP bütünlüğü yeniden kontrol edilmeden, ayrıca kullanıcı açıkça silmeye onay vermeden hiçbir Storage nesnesi silinmez. CI/merge ertelenmiş durumdadır.
