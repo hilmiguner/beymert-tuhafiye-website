@@ -234,3 +234,10 @@ Kullanıcı yalnızca yedeklenmiş 447 orijinalin silinmesini açıkça onaylad�
 ## 30 Kasım — onaylı Storage temizliği
 
 Operatör 447 yedeklenmiş orijinalin silinmesini açıkça onayladı. Supabase MCP doğrudan Storage remove aracı sunmuyor; SQL metadata silme yapılmayacak. `scripts/ops/cleanup-beymert-originals-20261130.mjs` mevcut CMS admin hesabı ve public client key ile Storage API kullanır. Varsayılan dry-run; iki manifest hash ve offline yedek doğrulaması, aktif 565 medya kaydı, 455 optimize master ve türevleri, 447 orijinal boyut/ETag doğrulaması; `--execute` ile en fazla 10 nesnelik partiler, her parti öncesi referans ve nesne kontrolü, sonrası listeden yokluk doğrulaması. Kısmi hata halinde otomatik yeniden silme yok. Parola yalnız operatörün lokal işlem ortamında, GitHub/loglara yazılmaz. Henüz silme yapılmadı; CI/merge yok.
+
+
+## 30 Kasım — Storage temizliği tamamlandı
+
+- Operatör onaylı Storage API temizleme aracını çalıştırdı. DRY_RUN_PASS, BOTH_BACKUPS=PASS, PROTECTED_MEDIA=PASS, PREFLIGHT=PASS; 447/447 silme doğrulandı, PROTECTED_MEDIA_AFTER=PASS, CLEANUP_STATUS=PASS.
+- Bağımsız salt okunur Supabase sorguları: sabit manifest 447, originals_remaining=0, active_references=0; cms-media 1475 nesne, 364975299 bayt (348,07 MiB), 1365 optimize WebP nesnesi. 565 medya kaydı (455 optimize master, 110 legacy), missing_current=0, missing_derivative=0. Tam 737647552 bayt fiziksel Storage azalması. İki yedek kalıcı olarak korunacak.
+- Faturalandırılan dönem ortalaması henüz kontrol edilmedi. Sonraki adım: mevcut 110 legacy medya kaydını admin optimizasyon ekranıyla 10'arlı partilerde WebP'ye dönüştürmek; ilk parti sonrası DB/Storage denetimi. Orijinal dosyalar yeni dönüşüm sırasında silinmez; ayrı yedek ve onay süreci gerekir. Yeni yüklemelerde sessiz legacy fallback önleme hâlâ bekliyor. CI/merge yok.
