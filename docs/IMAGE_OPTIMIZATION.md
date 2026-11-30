@@ -247,3 +247,9 @@ Operatör 447 yedeklenmiş orijinalin silinmesini açıkça onayladı. Supabase 
 
 - Operatör ilk 10 görseli admin optimizasyon ekranında başarıyla dönüştürdü. Salt okunur Supabase denetimi: 565 medya kaydı, 465 optimize, 100 legacy, missing_current=0, missing_derivative=0. Storage 1505 nesne, 368661923 bayt (351,58 MiB), 1395 optimize nesne. Önceki duruma göre 30 yeni WebP nesnesi ve 3686624 bayt ek kullanım.
 - Kalan 100 legacy görsel için 10'ar gruplar halinde dönüşüme devam edilebilir; eşzamanlı işlem veya orijinal silme yok. Dönüşüm bitiminde 565 optimize medya ve 0 legacy, eksik master/türev olmaması ve Storage sayımı doğrulanacak. CI/merge yapılmadı.
+
+
+## 30 Kasım — 110 legacy dönüşümü tamamlandı, yükleme koruması
+
+- Admin ekranı 110 tamamlandı, 0 eski kayıt. Bağımsız Supabase sorgusu: 565/565 optimize, 0 legacy, eksik master/türev 0; 1805 nesne, 1695 WebP nesne, 406102351 bayt (387,29 MiB). 110 orijinal rollback için korunuyor. Yeni silme yapılmadı.
+- CMS ortak uploadCmsPhoto akışında sessiz orijinal fallback kaldırıldı. Tarayıcı API/decoder/encoder hatası veya boyut sınırı durumunda açıklayıcı hata, Storage upload başlamadan durur; başarılı durumda üç WebP sürümü ve mevcut kısmi upload temizliği korunur. Alternatif tarayıcı olarak güncel Chrome/Edge önerilir. Yeni davranış tarayıcı uyumluluğunu daraltabilir; gerçek admin testleri yayın öncesinde gerekli. Regresyon testi eklendi; CI 1 Aralık öncesinde yok.

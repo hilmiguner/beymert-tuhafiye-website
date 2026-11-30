@@ -88,3 +88,19 @@ test("legacy public CMS images bypass Vercel optimizer without altering optimize
   assert.equal(isLegacyCmsImageUrl("/media/scroll-story/story.webp"), false);
   assert.equal(isLegacyCmsImageUrl("not a url"), false);
 });
+
+
+test("CMS uploads never silently fall back to unoptimized originals", async () => {
+  const uploadSource = readFileSync("src/lib/cms-image-upload.ts", "utf8");
+  const transformed = ts.transpileModule(
+    uploadSource.replace('import { cmsImageStoragePaths } from "@/lib/cms-image-paths";', 'const cmsImageStoragePaths = (path) => [path];'),
+    { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
+  ).outputText;
+  const { uploadCmsPhoto } = await import("data:text/javascript;base64," + Buffer.from(transformed).toString("base64"));
+  let storageCalls = 0;
+  const client = { storage: { from() { storageCalls++; throw new Error("Unexpected storage call"); } } };
+  await assert.rejects(uploadCmsPhoto(client, new File(["invalid"], "photo.png", { type: "image/png" }), "products/test"), /optimizasyonunu desteklemiyor/);
+  assert.equal(storageCalls, 0);
+  assert.doesNotMatch(uploadSource, /return fallback|preoptimized:\s*false|data:\s*file/);
+  assert.match(uploadSource, /mimeType:\s*"image\/webp"/);
+});
