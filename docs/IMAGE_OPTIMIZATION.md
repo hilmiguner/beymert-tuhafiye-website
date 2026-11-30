@@ -241,3 +241,9 @@ Operatör 447 yedeklenmiş orijinalin silinmesini açıkça onayladı. Supabase 
 - Operatör onaylı Storage API temizleme aracını çalıştırdı. DRY_RUN_PASS, BOTH_BACKUPS=PASS, PROTECTED_MEDIA=PASS, PREFLIGHT=PASS; 447/447 silme doğrulandı, PROTECTED_MEDIA_AFTER=PASS, CLEANUP_STATUS=PASS.
 - Bağımsız salt okunur Supabase sorguları: sabit manifest 447, originals_remaining=0, active_references=0; cms-media 1475 nesne, 364975299 bayt (348,07 MiB), 1365 optimize WebP nesnesi. 565 medya kaydı (455 optimize master, 110 legacy), missing_current=0, missing_derivative=0. Tam 737647552 bayt fiziksel Storage azalması. İki yedek kalıcı olarak korunacak.
 - Faturalandırılan dönem ortalaması henüz kontrol edilmedi. Sonraki adım: mevcut 110 legacy medya kaydını admin optimizasyon ekranıyla 10'arlı partilerde WebP'ye dönüştürmek; ilk parti sonrası DB/Storage denetimi. Orijinal dosyalar yeni dönüşüm sırasında silinmez; ayrı yedek ve onay süreci gerekir. Yeni yüklemelerde sessiz legacy fallback önleme hâlâ bekliyor. CI/merge yok.
+
+
+## 30 Kasım — ilk 10 legacy görsel dönüşümü
+
+- Operatör ilk 10 görseli admin optimizasyon ekranında başarıyla dönüştürdü. Salt okunur Supabase denetimi: 565 medya kaydı, 465 optimize, 100 legacy, missing_current=0, missing_derivative=0. Storage 1505 nesne, 368661923 bayt (351,58 MiB), 1395 optimize nesne. Önceki duruma göre 30 yeni WebP nesnesi ve 3686624 bayt ek kullanım.
+- Kalan 100 legacy görsel için 10'ar gruplar halinde dönüşüme devam edilebilir; eşzamanlı işlem veya orijinal silme yok. Dönüşüm bitiminde 565 optimize medya ve 0 legacy, eksik master/türev olmaması ve Storage sayımı doğrulanacak. CI/merge yapılmadı.
