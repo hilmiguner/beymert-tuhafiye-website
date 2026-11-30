@@ -209,3 +209,8 @@ Operatörün paylaştığı Node.js çıktısına göre indirme ve ayrı çevrim
 - REMOTE_WRITES=0; REMOTE_DELETES=0; BACKUP_STATUS=PASS
 
 Kanıt operatör çıktısından alınmıştır; ikinci bağımsız kopya henüz doğrulanmadı. OneDrive veya ayrı fiziksel diske kopyalama, çevrimdışı hash doğrulaması ve bulut kullanılıyorsa senkronizasyonun tamamlanması bekleniyor. Canlı referanslar ve WebP bütünlüğü yeniden kontrol edilmeden, ayrıca kullanıcı açıkça silmeye onay vermeden hiçbir Storage nesnesi silinmez. CI/merge ertelenmiş durumdadır.
+
+
+## 30 Kasım — ikinci yerel yedek kanıtı
+
+Operatör Robocopy ile OneDrive yerel klasörüne 448 dosyayı (447 görsel ve manifest) kopyaladı; FAILED=0, Mismatch=0. Offline doğrulama: BACKUP_FILES=447, BACKUP_BYTES=737647552, SOURCE_ETAG_MD5_MATCH=PASS, SHA256_VERIFICATION=PASS, SECOND_BACKUP_STATUS=PASS. MANIFEST_SHA256=e7530399ad3ccc13be64c3ff64ec75f81d04ed75d8f3202057dee74d449248f2 ilk kopyayla eşleşti. OneDrive bulut senkronizasyonu henüz bağımsız olarak teyit edilmedi. Silme yetkisi verilmedi; Storage değişikliği yok. CI/merge ertelendi.
