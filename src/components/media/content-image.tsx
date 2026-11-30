@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 import type { ContentImage } from "@/types/media";
-import { cmsImageLoader, isPreoptimizedCmsImageUrl } from "@/lib/cms-image-paths";
+import { cmsImageLoader, isLegacyCmsImageUrl, isPreoptimizedCmsImageUrl } from "@/lib/cms-image-paths";
 
 export function ContentImageView({
   image,
@@ -22,6 +22,7 @@ export function ContentImageView({
     <Image
       src={image.src}
       loader={isPreoptimizedCmsImageUrl(image.src) ? cmsImageLoader : undefined}
+      unoptimized={isLegacyCmsImageUrl(image.src)}
       alt={image.alt}
       fill
       sizes={sizes}

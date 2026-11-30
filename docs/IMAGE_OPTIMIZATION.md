@@ -176,3 +176,15 @@ harcamaları ayrı izlenmelidir.
 - `unoptimized` ayarı site genelinde **açılmamalıdır**: CMS görselleri hâlen `ContentImageView` üzerinden Supabase'in üç önceden hazırlanmış responsive CDN varyantını kullanır.
 - Bu ek düzeltmenin beklenen faydası dört statik sahne dosyasına bağlı Vercel image transformations/cache writes tüketiminin önlenmesidir. Trafik ve Vercel kullanım geçmişinden tasarruf miktarı henüz ölçülmemiştir.
 - Orijinaller geri dönüş güvenliği için korunmuştur; otomatik veya toplu silme yapılmaz. Supabase depolama ve egress kullanımı ayrıca takip edilir.
+
+
+## 30 Kasım 2026 — Kalan 110 legacy CMS görseli ve kota uyarısı
+
+- Vercel Hobby **Image Optimization Cache Writes** 115.402 / 100.000 birime ulaştı; **Image Transformations** 3.658 / 5.000. Kullanım ekranı 31 Ekim–30 Kasım aralığını kapsıyor. Bunlar *ISR/Durable Cache Writes* değildir.
+- Üretim HTML denetimi: `/` sayfasında **1**, `/urunler` sayfasında **5**, incelenen ürün/kategori sayfasında **1** görsel hâlâ `/_next/image` kaynağı oluşturuyordu. Bunlar eski PNG kaynaklardı; bazıları sayfalar arasında tekrar ediyordu.
+- Supabase **salt okunur** denetiminde `public.media_assets`: **455** `*.cmsopt.webp`, **110** diğer kaynak; 110 kaynak 22–25 Kasım arasında kaydedildi. Storage toplam boyutları **213,7 MiB**. Orijinal dosyalar yerinde; silme, migration ya da DB güncellemesi yapılmadı.
+- Halen desteklenmeyen tarayıcı/Canvas/WebP hatalarında `uploadCmsPhoto` orijinal görsel yüklemeye izin verir. Bu uyumluluk yolu yeni PNG dosyalarının oluşmasına yol açabilir.
+- **Geçici önlem:** `isLegacyCmsImageUrl` ile yalnız HTTPS public `cms-media` görüntülerinin preoptimize olmayanları tanımlanır. `ContentImageView`, bu görsellerde `unoptimized` kullanarak Vercel `/_next/image` yerine doğrudan Supabase orijinal URL'sini yükler. Preoptimize `*.cmsopt.webp` görseller 640/1200/orijinal responsive CDN loader kullanmaya devam eder. Diğer medya kaynakları ve layout davranışı değiştirilmez.
+- **Ödünleşim:** 110 eski dosyanın toplamı 213,7 MiB, ortalaması 1,94 MiB. Doğrudan PNG gönderimi geçici olarak ağ trafiğini ve LCP'yi artırabilir. **Kalıcı çözüm**, admin panelinde bunları parti parti WebP'ye optimize edip medya kayıtlarına geçirmek ve yeni yükleme uyumluluk yolunu incelemektir; bunu production'da açık operatör onayı ve geri dönüş planı olmadan yapmayın.
+- Bu değişiklik geçmiş kullanım birimlerini silmez; 30 günlük kullanım penceresi zamanla güncellendikçe değer değişir. 27 Kasım sıçramasının kesin kaynak kırılımı mevcut kayıtlardan doğrulanmamıştır.
+- **1 Aralık politikası:** Taslak PR; `[skip ci]` ile Actions tetiklenmez. 1 Aralık'ta diğer bekleyen değişikliklerle birlikte tek CI doğrulaması ve açık merge onayı. Preview HTML'de katalog ve ürün detaylarında hiçbir `/_next/image` URL'si kalmadığını ayrıca kontrol edin.

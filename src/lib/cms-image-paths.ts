@@ -3,6 +3,24 @@ import type { ImageLoaderProps } from "next/image";
 const optimizedSuffix = ".cmsopt.webp";
 const publicMediaSegment = "/storage/v1/object/public/cms-media/";
 
+/**
+ * CMS images that have not been pre-encoded should never reach Vercel's
+ * image optimizer. Serve their original public Supabase URL as a temporary
+ * compatibility fallback; convert them to preoptimized WebP via the CMS.
+ */
+export function isLegacyCmsImageUrl(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return (
+      url.protocol === "https:" &&
+      url.pathname.includes(publicMediaSegment) &&
+      !url.pathname.endsWith(optimizedSuffix)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function isPreoptimizedCmsImageUrl(src: string): boolean {
   try {
     const url = new URL(src);

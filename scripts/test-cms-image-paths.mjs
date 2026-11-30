@@ -7,7 +7,7 @@ const source = readFileSync("src/lib/cms-image-paths.ts", "utf8");
 const output = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const { cmsImageLoader, cmsImageStoragePaths, isPreoptimizedCmsImageUrl } =
+const { cmsImageLoader, cmsImageStoragePaths, isPreoptimizedCmsImageUrl, isLegacyCmsImageUrl } =
   await import("data:text/javascript;base64," + Buffer.from(output).toString("base64"));
 
 const root =
@@ -49,6 +49,7 @@ test("CMS image component keeps custom loader behind the client boundary", () =>
   const component = readFileSync("src/components/media/content-image.tsx", "utf8");
   assert.match(component, /^"use client";/);
   assert.match(component, /loader=\{isPreoptimizedCmsImageUrl\(image\.src\) \? cmsImageLoader : undefined\}/);
+  assert.match(component, /unoptimized=\{isLegacyCmsImageUrl\(image\.src\)\}/);
 });
 
 test("tiny static showcase images bypass Vercel Image Optimization", () => {
@@ -73,4 +74,17 @@ test("tiny static showcase images bypass Vercel Image Optimization", () => {
     const size = statSync(`public${imagePath}`).size;
     assert.ok(size > 0 && size <= 20 * 1024, `${imagePath} must remain <= 20 KiB (got ${size})`);
   }
+});
+
+
+test("legacy public CMS images bypass Vercel optimizer without altering optimized URLs", () => {
+  const legacy = root.replace(".cmsopt.webp", ".png");
+  assert.equal(isLegacyCmsImageUrl(legacy), true);
+  assert.equal(isLegacyCmsImageUrl(root), false);
+  assert.equal(isLegacyCmsImageUrl(root.replace(".cmsopt.webp", ".cmsopt-640.webp")), true);
+  assert.equal(isLegacyCmsImageUrl(root.replace(".cmsopt.webp", ".jpg")), true);
+  assert.equal(isLegacyCmsImageUrl("https://example.com/not-cms/photo.png"), false);
+  assert.equal(isLegacyCmsImageUrl("http://example.com/storage/v1/object/public/cms-media/image.png"), false);
+  assert.equal(isLegacyCmsImageUrl("/media/scroll-story/story.webp"), false);
+  assert.equal(isLegacyCmsImageUrl("not a url"), false);
 });
