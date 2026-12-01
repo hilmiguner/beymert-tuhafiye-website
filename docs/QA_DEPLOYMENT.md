@@ -20,13 +20,17 @@ Sırasıyla:
 
 ### GitHub Actions
 
-`.github/workflows/quality.yml` her pull request ve `main` push'unda:
+`.github/workflows/quality.yml` main hedefli pull request'lerde ve manuel `workflow_dispatch` ile çalışır. Main push'unda tekrar otomatik CI çalışmaz. Toplu güncellemelerde [CI Batch Policy](CI_BATCH_POLICY.md) uygulanır; ara commitler `[skip ci]`, son hazır entegrasyon HEAD'i tek Quality Gate:
+
 
 - Node 22
 - pnpm 11.15.1
 - install
 - lint
 - typecheck
+- qa:images
+- qa:catalog
+- qa:hero
 - build
 - production server üzerinde CMS-aware smoke test
 

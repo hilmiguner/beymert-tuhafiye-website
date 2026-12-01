@@ -11,18 +11,6 @@ const sizes = [
   { width: 2000, quality: 0.94, suffix: ".cmsopt.webp" },
 ] as const;
 
-function originalExtension(file: File) {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (ext && /^(png|jpe?g|webp|avif)$/.test(ext)) return ext;
-  const mimeExt: Record<string, string> = {
-    "image/png": "png",
-    "image/jpeg": "jpg",
-    "image/webp": "webp",
-    "image/avif": "avif",
-  };
-  return mimeExt[file.type] ?? "bin";
-}
-
 async function encodeWebp(
   source: ImageBitmap,
   maxSide: number,
@@ -72,17 +60,8 @@ async function prepareCmsPhoto(
   preoptimized: boolean;
 }> {
   const id = crypto.randomUUID();
-  const fallbackPath = `${directory}/${id}.${originalExtension(file)}`;
-  const fallback = {
-    storagePath: fallbackPath,
-    parts: [{ path: fallbackPath, data: file, mime: file.type }],
-    preoptimized: false,
-  };
-
-  // A decoder/encoder is not universal (e.g. older mobile browsers).
-  // Keep upload support intact instead of rejecting otherwise valid photos.
   if (typeof createImageBitmap !== "function" || typeof document === "undefined") {
-    return fallback;
+    throw new Error("Tarayıcınız görsel optimizasyonunu desteklemiyor. Güncel Chrome veya Edge ile tekrar deneyin.");
   }
 
   let image: ImageBitmap | undefined;
@@ -93,7 +72,7 @@ async function prepareCmsPhoto(
       image.height < 1 ||
       image.width * image.height > 36_000_000
     ) {
-      return fallback;
+      throw new Error("Görsel boyutu geçersiz veya 36 megapiksel sınırını aşıyor.");
     }
 
     const root = `${directory}/${id}`;
@@ -118,9 +97,9 @@ async function prepareCmsPhoto(
       height: fullHeight,
       preoptimized: true,
     };
-  } catch {
-    // Avoid breaking uploads if a browser does not decode/encode a format.
-    return fallback;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Bilinmeyen hata";
+    throw new Error(`Görsel WebP biçimine dönüştürülemedi. Dosya yüklenmedi. Güncel Chrome veya Edge ile tekrar deneyin. (${detail})`);
   } finally {
     image?.close();
   }
@@ -158,7 +137,7 @@ export async function uploadCmsPhoto(
 
   return {
     storagePath: prepared.storagePath,
-    mimeType: prepared.preoptimized ? "image/webp" : file.type,
+    mimeType: "image/webp",
     width: prepared.width,
     height: prepared.height,
     preoptimized: prepared.preoptimized,

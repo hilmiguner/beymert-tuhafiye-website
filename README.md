@@ -52,3 +52,7 @@ Teknik scaffold, kapsam ve geliştirme roadmap'i için:
 
 - [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 
+
+## Toplu geliştirme ve CI politikası
+
+[docs/CI_BATCH_POLICY.md](docs/CI_BATCH_POLICY.md) — 1 Aralık 2026 itibarıyla tek batch PR, tek Quality Gate; ara commitlerde `[skip ci]`, onaysız merge yok.

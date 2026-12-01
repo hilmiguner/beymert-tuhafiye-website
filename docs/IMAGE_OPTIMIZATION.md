@@ -176,3 +176,80 @@ harcamaları ayrı izlenmelidir.
 - `unoptimized` ayarı site genelinde **açılmamalıdır**: CMS görselleri hâlen `ContentImageView` üzerinden Supabase'in üç önceden hazırlanmış responsive CDN varyantını kullanır.
 - Bu ek düzeltmenin beklenen faydası dört statik sahne dosyasına bağlı Vercel image transformations/cache writes tüketiminin önlenmesidir. Trafik ve Vercel kullanım geçmişinden tasarruf miktarı henüz ölçülmemiştir.
 - Orijinaller geri dönüş güvenliği için korunmuştur; otomatik veya toplu silme yapılmaz. Supabase depolama ve egress kullanımı ayrıca takip edilir.
+
+
+## 30 Kasım 2026 — Kalan 110 legacy CMS görseli ve kota uyarısı
+
+- Vercel Hobby **Image Optimization Cache Writes** 115.402 / 100.000 birime ulaştı; **Image Transformations** 3.658 / 5.000. Kullanım ekranı 31 Ekim–30 Kasım aralığını kapsıyor. Bunlar *ISR/Durable Cache Writes* değildir.
+- Üretim HTML denetimi: `/` sayfasında **1**, `/urunler` sayfasında **5**, incelenen ürün/kategori sayfasında **1** görsel hâlâ `/_next/image` kaynağı oluşturuyordu. Bunlar eski PNG kaynaklardı; bazıları sayfalar arasında tekrar ediyordu.
+- Supabase **salt okunur** denetiminde `public.media_assets`: **455** `*.cmsopt.webp`, **110** diğer kaynak; 110 kaynak 22–25 Kasım arasında kaydedildi. Storage toplam boyutları **213,7 MiB**. Orijinal dosyalar yerinde; silme, migration ya da DB güncellemesi yapılmadı.
+- Halen desteklenmeyen tarayıcı/Canvas/WebP hatalarında `uploadCmsPhoto` orijinal görsel yüklemeye izin verir. Bu uyumluluk yolu yeni PNG dosyalarının oluşmasına yol açabilir.
+- **Geçici önlem:** `isLegacyCmsImageUrl` ile yalnız HTTPS public `cms-media` görüntülerinin preoptimize olmayanları tanımlanır. `ContentImageView`, bu görsellerde `unoptimized` kullanarak Vercel `/_next/image` yerine doğrudan Supabase orijinal URL'sini yükler. Preoptimize `*.cmsopt.webp` görseller 640/1200/orijinal responsive CDN loader kullanmaya devam eder. Diğer medya kaynakları ve layout davranışı değiştirilmez.
+- **Ödünleşim:** 110 eski dosyanın toplamı 213,7 MiB, ortalaması 1,94 MiB. Doğrudan PNG gönderimi geçici olarak ağ trafiğini ve LCP'yi artırabilir. **Kalıcı çözüm**, admin panelinde bunları parti parti WebP'ye optimize edip medya kayıtlarına geçirmek ve yeni yükleme uyumluluk yolunu incelemektir; bunu production'da açık operatör onayı ve geri dönüş planı olmadan yapmayın.
+- Bu değişiklik geçmiş kullanım birimlerini silmez; 30 günlük kullanım penceresi zamanla güncellendikçe değer değişir. 27 Kasım sıçramasının kesin kaynak kırılımı mevcut kayıtlardan doğrulanmamıştır.
+- **1 Aralık politikası:** Taslak PR; `[skip ci]` ile Actions tetiklenmez. 1 Aralık'ta diğer bekleyen değişikliklerle birlikte tek CI doğrulaması ve açık merge onayı. Preview HTML'de katalog ve ürün detaylarında hiçbir `/_next/image` URL'si kalmadığını ayrıca kontrol edin.
+
+
+## 30 Kasım — orijinal görsellerin yedekleme kapısı
+
+- Salt okunur envanter: 447 eski, media_assets tarafından doğrudan referanslanmayan orijinal, 737.647.552 bayt (703,48 MiB). 443 ürün, 3 konsept, 1 galeri. Tüm boyut ve MD5 biçimli ETag değerleri mevcut. 455 optimize master için 640/1200/master nesne sayımı eksiksiz; her eski dosyanın birebir eşleşmesi henüz doğrulanmış değildir.
+- `scripts/ops/backup-beymert-originals-20261130.mjs` Node.js 22+ bağımlılıksız, sabit 447 yol/boyut/ETag içeren read-only araçtır. Public Supabase URL'lerine GET; Vercel Image Optimization, API anahtarı, DB/Storage yazma/silme yoktur.
+- Varsayılan hedef Documents/Beymert-Backup/cms-originals-20261130. İndirilen her dosya boyut ve kaynak ETag/MD5 ile doğrulanır, SHA-256 listesi backup-manifest.json'a kaydedilir. Mevcut dosya doğrulanır; çakışmada üzerine yazılmaz. Hata durumunda işlem durur, yeniden çalıştırma güvenli devam eder.
+- Çalıştırma: `node scripts/ops/backup-beymert-originals-20261130.mjs` ardından `node scripts/ops/backup-beymert-originals-20261130.mjs --verify-only`. İkinci kopyayı ayrı diske veya OneDrive'a kopyala; `--dir <path> --verify-only` ile doğrula. Yedek PASS, tek başına silme yetkisi değildir. İki doğrulanmış kopya, canlı referanslar, WebP bütünlüğü ve açık kullanıcı silme onayı ayrı kapılardır.
+- Gerçek yerel yedek henüz operatör tarafından oluşturulmamıştır. DB/Storage üzerinde değişiklik yok. [skip ci]; 1 Aralık planı korunur.
+
+
+## 30 Kasım — ilk yerel yedek kanıtı
+
+Operatörün paylaştığı Node.js çıktısına göre indirme ve ayrı çevrimdışı doğrulama tamamlandı:
+
+- BACKUP_FILES=447; BACKUP_BYTES=737647552
+- SOURCE_ETAG_MD5_MATCH=PASS; SHA256_RECORDED=PASS; SHA256_VERIFICATION=PASS
+- Her iki çalıştırmada MANIFEST_SHA256=e7530399ad3ccc13be64c3ff64ec75f81d04ed75d8f3202057dee74d449248f2
+- REMOTE_WRITES=0; REMOTE_DELETES=0; BACKUP_STATUS=PASS
+
+Kanıt operatör çıktısından alınmıştır; ikinci bağımsız kopya henüz doğrulanmadı. OneDrive veya ayrı fiziksel diske kopyalama, çevrimdışı hash doğrulaması ve bulut kullanılıyorsa senkronizasyonun tamamlanması bekleniyor. Canlı referanslar ve WebP bütünlüğü yeniden kontrol edilmeden, ayrıca kullanıcı açıkça silmeye onay vermeden hiçbir Storage nesnesi silinmez. CI/merge ertelenmiş durumdadır.
+
+
+## 30 Kasım — ikinci yerel yedek kanıtı
+
+Operatör Robocopy ile OneDrive yerel klasörüne 448 dosyayı (447 görsel ve manifest) kopyaladı; FAILED=0, Mismatch=0. Offline doğrulama: BACKUP_FILES=447, BACKUP_BYTES=737647552, SOURCE_ETAG_MD5_MATCH=PASS, SHA256_VERIFICATION=PASS, SECOND_BACKUP_STATUS=PASS. MANIFEST_SHA256=e7530399ad3ccc13be64c3ff64ec75f81d04ed75d8f3202057dee74d449248f2 ilk kopyayla eşleşti. OneDrive bulut senkronizasyonu henüz bağımsız olarak teyit edilmedi. Silme yetkisi verilmedi; Storage değişikliği yok. CI/merge ertelendi.
+
+
+## 30 Kasım — OneDrive senkronizasyonu ve silme öncesi denetim
+
+- Operatör OneDrive bulut senkronizasyonunun tamamlandığını bildirdi. İki yerel kopyanın doğrulaması daha önce PASS; bulut tamamlanma bilgisi operatör beyanıdır.
+- Sabit yedek manifestindeki 447 nesnenin tamamı Storage'da mevcut; boyut/ETag farkı 0, güncel media_assets doğrudan referansı 0, toplam 737647552 bayt. 565 mevcut medya kaydı (455 optimize, 110 legacy); eksik master 0, eksik türev 0.
+- Public şemadaki metin/JSON içeren 10 tablonun satır içeriklerinde 447 dosya adının hiçbiri bulunmadı. Main üzerindeki 4 statik içerik ve 5 public veri kaynağı dosyasında da bu adlara eşleşme yok. Harici linkler veya geçmiş dağıtımlar tamamen taranmış değildir.
+- Aynı klasörde en yakın media_assets.created_at üzerinden 447 eski orijinalin 447 farklı optimize kayıtla eşleştiği görüldü; 444 fark <=1 saniye, tamamı <=10 saniye, maksimum 6,219 saniye. Bu güçlü tarihsel eşleşme kanıtı olup piksel eşitliği değildir.
+- Beklenen fiziksel Storage azalması 737647552 bayt (~703,48 MiB); yaklaşık 348,06 MiB kalır (başka değişiklik olmazsa). Faturalandırılan dönem ortalaması aynı anda düşmeyebilir.
+- **Silme yetkisi henüz verilmedi.** Yalnız doğrulanmış sabit manifestteki 447 orijinal hedeflenebilir; 110 aktif legacy ve 1365 optimize nesne korunur. Storage API ile küçük partiler, işlem öncesi referans kontrolü ve işlem sonrası yeniden sayım; SQL ile storage.objects silmek yasaktır. Hata olursa durdur, yerel yedekten geri yükleme mümkün. CI/merge yok.
+
+
+## 30 Kasım — onaylı Storage temizliği operatör aracı
+
+Kullanıcı yalnızca yedeklenmiş 447 orijinalin silinmesini açıkça onayladı. Supabase MCP doğrudan Storage remove yeteneği sunmadığından işlem yerelde mevcut CMS admin oturumuyla resmi Storage API üzerinden gerçekleştirilir; SQL DELETE kullanılmaz. `scripts/ops/remove-backed-up-originals-20261130.mjs` varsayılan dry-run, açık `--execute` silme modu. İki yedeğin sabit manifest SHA256 ve her dosyanın MD5/SHA256 kontrolü; CMS admin üyeliği; 565 aktif kayıt ID/path fingerprint; 1475 korunacak nesne path/size/ETag fingerprint; 447 hedef path/size/ETag karşılaştırması; 25'lik partiler ve son tam envanter kontrolü. Herhangi bir farklılıkta durur, otomatik retry yoktur. İşlem sırasında CMS düzenlemeleri yapılmamalıdır. Üretim silme henüz gerçekleşmedi. API anahtarı yalnız publishable; yerel kullanıcı parolası/tokene GitHub veya sohbet üzerinden erişilmez. Beklenen 1475 dosya, 364975299 bayt; korunan kayıtlar değişmez. CI yok.
+
+
+## 30 Kasım — onaylı Storage temizliği
+
+Operatör 447 yedeklenmiş orijinalin silinmesini açıkça onayladı. Supabase MCP doğrudan Storage remove aracı sunmuyor; SQL metadata silme yapılmayacak. `scripts/ops/cleanup-beymert-originals-20261130.mjs` mevcut CMS admin hesabı ve public client key ile Storage API kullanır. Varsayılan dry-run; iki manifest hash ve offline yedek doğrulaması, aktif 565 medya kaydı, 455 optimize master ve türevleri, 447 orijinal boyut/ETag doğrulaması; `--execute` ile en fazla 10 nesnelik partiler, her parti öncesi referans ve nesne kontrolü, sonrası listeden yokluk doğrulaması. Kısmi hata halinde otomatik yeniden silme yok. Parola yalnız operatörün lokal işlem ortamında, GitHub/loglara yazılmaz. Henüz silme yapılmadı; CI/merge yok.
+
+
+## 30 Kasım — Storage temizliği tamamlandı
+
+- Operatör onaylı Storage API temizleme aracını çalıştırdı. DRY_RUN_PASS, BOTH_BACKUPS=PASS, PROTECTED_MEDIA=PASS, PREFLIGHT=PASS; 447/447 silme doğrulandı, PROTECTED_MEDIA_AFTER=PASS, CLEANUP_STATUS=PASS.
+- Bağımsız salt okunur Supabase sorguları: sabit manifest 447, originals_remaining=0, active_references=0; cms-media 1475 nesne, 364975299 bayt (348,07 MiB), 1365 optimize WebP nesnesi. 565 medya kaydı (455 optimize master, 110 legacy), missing_current=0, missing_derivative=0. Tam 737647552 bayt fiziksel Storage azalması. İki yedek kalıcı olarak korunacak.
+- Faturalandırılan dönem ortalaması henüz kontrol edilmedi. Sonraki adım: mevcut 110 legacy medya kaydını admin optimizasyon ekranıyla 10'arlı partilerde WebP'ye dönüştürmek; ilk parti sonrası DB/Storage denetimi. Orijinal dosyalar yeni dönüşüm sırasında silinmez; ayrı yedek ve onay süreci gerekir. Yeni yüklemelerde sessiz legacy fallback önleme hâlâ bekliyor. CI/merge yok.
+
+
+## 30 Kasım — ilk 10 legacy görsel dönüşümü
+
+- Operatör ilk 10 görseli admin optimizasyon ekranında başarıyla dönüştürdü. Salt okunur Supabase denetimi: 565 medya kaydı, 465 optimize, 100 legacy, missing_current=0, missing_derivative=0. Storage 1505 nesne, 368661923 bayt (351,58 MiB), 1395 optimize nesne. Önceki duruma göre 30 yeni WebP nesnesi ve 3686624 bayt ek kullanım.
+- Kalan 100 legacy görsel için 10'ar gruplar halinde dönüşüme devam edilebilir; eşzamanlı işlem veya orijinal silme yok. Dönüşüm bitiminde 565 optimize medya ve 0 legacy, eksik master/türev olmaması ve Storage sayımı doğrulanacak. CI/merge yapılmadı.
+
+
+## 30 Kasım — 110 legacy dönüşümü tamamlandı, yükleme koruması
+
+- Admin ekranı 110 tamamlandı, 0 eski kayıt. Bağımsız Supabase sorgusu: 565/565 optimize, 0 legacy, eksik master/türev 0; 1805 nesne, 1695 WebP nesne, 406102351 bayt (387,29 MiB). 110 orijinal rollback için korunuyor. Yeni silme yapılmadı.
+- CMS ortak uploadCmsPhoto akışında sessiz orijinal fallback kaldırıldı. Tarayıcı API/decoder/encoder hatası veya boyut sınırı durumunda açıklayıcı hata, Storage upload başlamadan durur; başarılı durumda üç WebP sürümü ve mevcut kısmi upload temizliği korunur. Alternatif tarayıcı olarak güncel Chrome/Edge önerilir. Yeni davranış tarayıcı uyumluluğunu daraltabilir; gerçek admin testleri yayın öncesinde gerekli. Regresyon testi eklendi; CI 1 Aralık öncesinde yok.

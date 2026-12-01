@@ -449,6 +449,8 @@ yapılır.
 
 ## 15. Git / Geliştirme Akışı
 
+**1 Aralık 2026 kararı:** [Toplu geliştirme ve CI kotası politikası](CI_BATCH_POLICY.md) önceliklidir. Toplu değişikliklerde tek entegrasyon PR'ı, ara commit/draft PR'larda `[skip ci]`, son hazır HEAD için tek Quality Gate; merge yalnız başarılı CI ve kullanıcı onayıyla. Main push'unda ikinci otomatik CI yoktur.
+
 Ana branch:
 
 - `main`
@@ -472,10 +474,10 @@ Tercih edilen süreç:
 1. Roadmap'teki sıradaki iş seçilir.
 2. Ayrı branch açılır.
 3. Küçük ve anlamlı commitler yapılır.
-4. PR açılır.
+4. Toplu işler tek batch PR'ında toplanır; ara commitler `[skip ci]`.
 5. Lokal test yapılır.
-6. Gerekirse PR üzerinde düzeltme yapılır.
-7. Testler geçtikten sonra merge edilir.
+6. Son hazır HEAD için tek Quality Gate tetiklenir.
+7. Testler geçtikten ve kullanıcı onayladıktan sonra merge edilir.
 8. Roadmap durumu güncellenir.
 
 ## 16. Roadmap
