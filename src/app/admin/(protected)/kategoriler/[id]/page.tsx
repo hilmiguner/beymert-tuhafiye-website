@@ -5,6 +5,7 @@ import {
   updateCategoryAction,
 } from "@/app/admin/(protected)/kategoriler/actions";
 import { CategoryForm } from "@/components/admin/category-form";
+import { CategoryCoverEditor } from "@/components/admin/category-cover-editor";
 import {
   buildAdminCategoryOptions,
   getAdminCategoryDescendantIds,
@@ -26,7 +27,7 @@ export default async function EditCategoryPage({
     { data: category, error: queryError },
     { data: categories, error: categoriesError },
   ] = await Promise.all([
-    supabase.from("categories").select("*").eq("id", id).maybeSingle(),
+    supabase.from("categories").select("*, media_assets!categories_cover_media_id_fkey(id, storage_path, alt_text)").eq("id", id).maybeSingle(),
     supabase
       .from("categories")
       .select("id, name, parent_id, sort_order")
@@ -78,6 +79,17 @@ export default async function EditCategoryPage({
           />
         </div>
       </div>
+
+      {category.cover_media_id && !category.media_assets ? (
+        <p role="alert" className="rounded-control border border-red-200 bg-red-50 p-4 text-sm text-red-800">Kapak kaydı okunamadı. Sayfayı yenileyin.</p>
+      ) : (
+        <CategoryCoverEditor
+          key={category.id + ":" + (category.cover_media_id ?? "none")}
+          categoryId={category.id}
+          categoryName={category.name}
+          cover={category.media_assets}
+        />
+      )}
 
       <div className="rounded-card border border-red-200 bg-white p-6 shadow-soft">
         <h2 className="text-lg font-extrabold text-red-800">Tehlikeli alan</h2>

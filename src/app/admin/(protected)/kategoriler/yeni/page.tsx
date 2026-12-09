@@ -28,6 +28,7 @@ export default async function NewCategoryPage({
         <p className="mt-3 text-sm leading-6 text-muted">
           Ana kategori, alt kategori veya üçüncü seviye kategori oluşturabilir;
           alt kategorileri istediğiniz uygun üst kategoriye bağlayabilirsiniz.
+          Kaydettikten sonra kapak görselini ekleyebilirsiniz.
         </p>
 
         <div className="mt-8 border-t border-border pt-8">

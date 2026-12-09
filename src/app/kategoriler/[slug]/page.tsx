@@ -131,7 +131,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
 
             <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-surface shadow-lift">
-              <CategoryMedia category={category} />
+              <CategoryMedia category={category} sizes="(max-width: 1023px) 100vw, 45vw" />
             </div>
           </div>
         </Container>
@@ -157,6 +157,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     key={child.slug}
                     className="rounded-card border border-border bg-surface p-5 shadow-soft"
                   >
+                    {child.coverImage ? (
+                      <div className="mb-4 overflow-hidden rounded-control border border-border">
+                        <CategoryMedia category={child} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" />
+                      </div>
+                    ) : null}
                     <Link
                       href={`/kategoriler/${child.slug}`}
                       className="text-lg font-extrabold transition-colors hover:text-primary"

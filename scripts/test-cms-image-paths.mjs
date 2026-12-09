@@ -104,3 +104,64 @@ test("CMS uploads never silently fall back to unoptimized originals", async () =
   assert.doesNotMatch(uploadSource, /return fallback|preoptimized:\s*false|data:\s*file/);
   assert.match(uploadSource, /mimeType:\s*"image\/webp"/);
 });
+
+
+test("category cover mapping supports CMS alt text, size, missing cover and direct CDN variants", async () => {
+  const source = readFileSync("src/lib/category-cover-image.ts", "utf8");
+  const js = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const { categoryCoverImage } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+  const media = { id: "cover", storage_path: "categories/test/cover.cmsopt.webp", alt_text: "Balon fotoğrafı", width: 1200, height: 800 };
+  const url = (p) => "https://example.supabase.co/storage/v1/object/public/cms-media/" + p;
+  const result = categoryCoverImage(media, "Balon", url);
+  assert.deepEqual(result, { mediaId: "cover", src: url(media.storage_path), alt: media.alt_text, width: 1200, height: 800 });
+  assert.equal(categoryCoverImage(null, "Balon", url), undefined);
+  assert.equal(categoryCoverImage({ ...media, alt_text: "" }, "Balon", url).alt, "Balon kategori görseli");
+  assert.equal(cmsImageLoader({ src: result.src, width: 640 }), url("categories/test/cover.cmsopt-640.webp"));
+  assert.equal(cmsImageLoader({ src: result.src, width: 1200 }), url("categories/test/cover.cmsopt-1200.webp"));
+  assert.equal(cmsImageLoader({ src: result.src, width: 2000 }), result.src);
+});
+
+test("category cover writes require expected cover and never delete existing assets", async () => {
+  const source = readFileSync("src/lib/category-cover-upload.ts", "utf8");
+  const js = ts.transpileModule(
+    source.replace('import { uploadCmsPhoto } from "@/lib/cms-image-upload";', 'const uploadCmsPhoto = async () => { throw Error("unexpected upload"); };'),
+    { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
+  ).outputText;
+  const { setCategoryCover, validateCategoryCover, uploadCategoryCover } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+  const calls = [];
+  let row = { id: "cat" };
+  const query = {
+    update(v) { calls.push(["update", v]); return this; },
+    eq(k,v) { calls.push(["eq",k,v]); return this; },
+    is(k,v) { calls.push(["is",k,v]); return this; },
+    select(k) { calls.push(["select",k]); return this; },
+    async maybeSingle() { return { data: row, error: null }; },
+  };
+  const client = { from(t) { assert.equal(t, "categories"); return query; } };
+  await setCategoryCover(client, "cat", null, "new");
+  assert.deepEqual(calls, [["update", { cover_media_id: "new" }], ["eq","id","cat"], ["is","cover_media_id",null], ["select","id"]]);
+  calls.length = 0;
+  await setCategoryCover(client, "cat", "old", null);
+  assert.deepEqual(calls, [["update", { cover_media_id: null }], ["eq","id","cat"], ["eq","cover_media_id","old"], ["select","id"]]);
+  row = null;
+  await assert.rejects(setCategoryCover(client, "cat", "old", "new"), /başka bir oturumda/);
+  const bad = new File(["x"], "bad.txt", { type: "text/plain" });
+  assert.throws(() => validateCategoryCover(bad), /8 MB/);
+  await assert.rejects(uploadCategoryCover({}, "cat", null, bad, "alt"), /8 MB/);
+  assert.doesNotMatch(source, /\.delete\(|\.remove\(|removeCmsPhoto/);
+  assert.match(source, /uploadCmsPhoto\(supabase, file, "categories\/" \+ categoryId\)/);
+});
+
+test("category public and admin surfaces connect cover metadata without changing fallback", () => {
+  const publicSource = readFileSync("src/lib/public-categories.ts", "utf8");
+  const admin = readFileSync("src/app/admin/(protected)/kategoriler/[id]/page.tsx", "utf8");
+  const media = readFileSync("src/components/categories/category-media.tsx", "utf8");
+  assert.match(publicSource, /media_assets!categories_cover_media_id_fkey/);
+  assert.match(publicSource, /\.eq\("status", "published"\)/);
+  assert.match(publicSource, /categoryCoverImage\(row\.media_assets, row\.name, publicUrl\) \?\? fallback\?\.coverImage/);
+  assert.match(admin, /<CategoryCoverEditor/);
+  assert.match(media, /<CategoryArtwork/);
+  assert.match(media, /<ContentImageView/);
+});
