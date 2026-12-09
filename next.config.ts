@@ -29,6 +29,35 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  async redirects() {
+    return [
+      {
+        source: "/kategoriler/balonlar",
+        destination: "/kategoriler/balonlar-balon-aksesuarlari",
+        statusCode: 301,
+      },
+      {
+        source: "/kategoriler/dogum-gunu",
+        destination: "/kategoriler/parti-malzemeleri",
+        statusCode: 301,
+      },
+      {
+        source: "/kategoriler/baby-shower",
+        destination: "/kategoriler/bebek-dogum-urunleri",
+        statusCode: 301,
+      },
+      {
+        source: "/kategoriler/kina-bekarliga-veda",
+        destination: "/kategoriler/kina-bekarliga-veda-urunleri",
+        statusCode: 301,
+      },
+      {
+        source: "/kategoriler/tul-kurdele-tuhafiye",
+        destination: "/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar",
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
       {

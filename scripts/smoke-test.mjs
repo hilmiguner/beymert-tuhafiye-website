@@ -554,6 +554,54 @@ if (adminResponse) {
   }
 }
 
+
+// Local SEO V2: direct links, exact HTTP 301, and one-hop destinations.
+const localSeoPages = ["/gemlik-parti-malzemeleri","/gemlik-tuhafiye","/bursa-parti-malzemeleri","/bursa-tuhafiye"];
+const legacyCategoryRedirects = {
+  "/kategoriler/balonlar": "/kategoriler/balonlar-balon-aksesuarlari",
+  "/kategoriler/dogum-gunu": "/kategoriler/parti-malzemeleri",
+  "/kategoriler/baby-shower": "/kategoriler/bebek-dogum-urunleri",
+  "/kategoriler/kina-bekarliga-veda": "/kategoriler/kina-bekarliga-veda-urunleri",
+  "/kategoriler/tul-kurdele-tuhafiye": "/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar"
+};
+const unmatchedLegacyCategories = ["/kategoriler/cinsiyet-partisi", "/kategoriler/soz-nisan-dugun", "/kategoriler/kisiye-ozel-hediyelik"];
+const legacyCategories = new Set([...Object.keys(legacyCategoryRedirects), ...unmatchedLegacyCategories]);
+for (const oldPath of legacyCategories) {
+  if (routePaths.has(oldPath)) fail(`Legacy category in sitemap: ${oldPath}`);
+}
+for (const localPath of localSeoPages) {
+  const page = await fetchPath(localPath, { redirect: "manual" });
+  if (page?.status !== 200) { fail(`Local SEO page not 200: ${localPath}`); continue; }
+  const html = await page.text();
+  const categoryLinks = [...new Set([...html.matchAll(/<a\b[^>]*>/gi)].map(m => getAttribute(m[0], "href")).filter(href => href?.startsWith("/kategoriler/")))];
+  if (!categoryLinks.length) fail(`No category links: ${localPath}`);
+  for (const href of categoryLinks) {
+    if (legacyCategories.has(href)) fail(`Legacy internal category link: ${localPath} -> ${href}`);
+    if (!routePaths.has(href)) fail(`Category link missing from sitemap: ${href}`);
+    const target = await fetchPath(href, { redirect: "manual" });
+    if (target?.status !== 200) fail(`Category link not directly 200: ${localPath} -> ${href}`);
+    else line(`OK  local SEO direct link ${localPath} -> ${href}`);
+  }
+}
+for (const [source, destination] of Object.entries(legacyCategoryRedirects)) {
+  const response = await fetchPath(source, { redirect: "manual" });
+  const location = response?.headers.get("location");
+  if (response?.status !== 301 || !location || new URL(location, baseUrl).href !== new URL(destination, baseUrl).href) {
+    fail(`Expected exact 301: ${source} -> ${destination}`);
+    continue;
+  }
+  const target = await fetchPath(destination, { redirect: "manual" });
+  if (target?.status !== 200 || !routePaths.has(destination)) fail(`Redirect target not directly 200 and in sitemap: ${destination}`);
+  else {
+    assertPublicMetadata(await target.text(), destination);
+    line(`OK  301 one hop ${source} -> ${destination}`);
+  }
+}
+for (const source of unmatchedLegacyCategories) {
+  const response = await fetchPath(source, { redirect: "manual" });
+  if (response?.status !== 404) fail(`Unmatched legacy category must remain 404: ${source}`);
+}
+
 await request("/__qa-intentional-404__", 404);
 
 if (process.exitCode) {

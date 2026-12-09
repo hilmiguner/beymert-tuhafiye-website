@@ -4,7 +4,7 @@ export const products: readonly Product[] = [
   {
     slug: "helyumlu-lateks-balon-demeti",
     name: "Helyumlu Lateks Balon Demeti",
-    categorySlug: "balonlar",
+    categorySlug: "balonlar-balon-aksesuarlari",
     conceptSlugs: ["pink-gold", "blue-silver", "safari-party", "baby-shower-soft"],
     shortDescription: "Kutlamaya uygun renklerde hazırlanabilen helyumlu balon demeti.",
     description:
@@ -24,7 +24,7 @@ export const products: readonly Product[] = [
   {
     slug: "folyo-rakam-balon",
     name: "Folyo Rakam Balon",
-    categorySlug: "balonlar",
+    categorySlug: "balonlar-balon-aksesuarlari",
     conceptSlugs: ["pink-gold", "blue-silver", "futbol-partisi"],
     shortDescription: "Yaş ve özel tarihler için büyük folyo rakam balon.",
     description:
@@ -44,7 +44,7 @@ export const products: readonly Product[] = [
   {
     slug: "krom-balon-seti",
     name: "Krom Balon Seti",
-    categorySlug: "balonlar",
+    categorySlug: "balonlar-balon-aksesuarlari",
     conceptSlugs: ["pink-gold", "blue-silver", "bride-to-be"],
     shortDescription: "Metalik parlaklığa sahip krom balon kombinasyonu.",
     description:
@@ -63,7 +63,7 @@ export const products: readonly Product[] = [
   {
     slug: "dogum-gunu-masa-seti",
     name: "Doğum Günü Masa Seti",
-    categorySlug: "dogum-gunu",
+    categorySlug: "parti-malzemeleri",
     conceptSlugs: ["prenses-partisi", "unicorn-party", "futbol-partisi"],
     shortDescription: "Masa üstü kutlamasını tek dilde tamamlayan temel parti seti.",
     description:
@@ -83,7 +83,7 @@ export const products: readonly Product[] = [
   {
     slug: "happy-birthday-banner",
     name: "Happy Birthday Banner",
-    categorySlug: "dogum-gunu",
+    categorySlug: "parti-malzemeleri",
     conceptSlugs: ["prenses-partisi", "unicorn-party", "futbol-partisi", "pink-gold"],
     shortDescription: "Doğum günü alanını tamamlayan dekoratif banner.",
     description:
@@ -102,7 +102,7 @@ export const products: readonly Product[] = [
   {
     slug: "baby-shower-balon-seti",
     name: "Baby Shower Balon Seti",
-    categorySlug: "baby-shower",
+    categorySlug: "bebek-dogum-urunleri",
     conceptSlugs: ["baby-shower-soft", "blue-silver", "pink-gold"],
     shortDescription: "Baby shower ve doğum karşılama için yumuşak tonlu balon seti.",
     description:
@@ -121,7 +121,7 @@ export const products: readonly Product[] = [
   {
     slug: "bebek-hatira-kutusu",
     name: "Bebek Hatıra Kutusu",
-    categorySlug: "baby-shower",
+    categorySlug: "bebek-dogum-urunleri",
     conceptSlugs: ["baby-shower-soft"],
     shortDescription: "Doğum ve baby shower hazırlıklarında kullanılabilen hatıra kutusu.",
     description:
@@ -140,7 +140,7 @@ export const products: readonly Product[] = [
   {
     slug: "gender-reveal-surpriz-balonu",
     name: "Gender Reveal Sürpriz Balonu",
-    categorySlug: "cinsiyet-partisi",
+    categorySlug: "baskili-ve-diger-lateks-balonlar",
     conceptSlugs: [],
     shortDescription: "Sürpriz anını vurgulamak için hazırlanan büyük reveal balonu.",
     description:
@@ -159,7 +159,7 @@ export const products: readonly Product[] = [
   {
     slug: "gender-reveal-masa-seti",
     name: "Gender Reveal Masa Seti",
-    categorySlug: "cinsiyet-partisi",
+    categorySlug: "parti-malzemeleri",
     conceptSlugs: [],
     shortDescription: "Pembe ve mavi detaylarla hazırlanan cinsiyet partisi masa seti.",
     description:
@@ -178,7 +178,7 @@ export const products: readonly Product[] = [
   {
     slug: "soz-nisan-sunum-tepsisi",
     name: "Söz & Nişan Sunum Tepsisi",
-    categorySlug: "soz-nisan-dugun",
+    categorySlug: "hediyelik-esya",
     conceptSlugs: ["pink-gold"],
     shortDescription: "Söz ve nişan sunumlarını tamamlayan dekoratif tepsi.",
     description:
@@ -197,7 +197,7 @@ export const products: readonly Product[] = [
   {
     slug: "rose-gold-dekor-seti",
     name: "Rose Gold Dekor Seti",
-    categorySlug: "soz-nisan-dugun",
+    categorySlug: "hediyelik-esya",
     conceptSlugs: ["pink-gold", "bride-to-be"],
     shortDescription: "Rose-gold ve pembe detaylarla modern dekor kombinasyonu.",
     description:
@@ -216,7 +216,7 @@ export const products: readonly Product[] = [
   {
     slug: "bride-to-be-parti-seti",
     name: "Bride to Be Parti Seti",
-    categorySlug: "kina-bekarliga-veda",
+    categorySlug: "kina-bekarliga-veda-urunleri",
     conceptSlugs: ["bride-to-be"],
     shortDescription: "Bekarlığa veda kutlamaları için eğlenceli aksesuar seti.",
     description:
@@ -235,7 +235,7 @@ export const products: readonly Product[] = [
   {
     slug: "kina-gecesi-aksesuar-seti",
     name: "Kına Gecesi Aksesuar Seti",
-    categorySlug: "kina-bekarliga-veda",
+    categorySlug: "kina-bekarliga-veda-urunleri",
     conceptSlugs: [],
     shortDescription: "Kına gecesine eşlik eden seçili eğlence ve dekor aksesuarları.",
     description:
@@ -253,7 +253,7 @@ export const products: readonly Product[] = [
   {
     slug: "kisiye-ozel-magnet",
     name: "Kişiye Özel Magnet",
-    categorySlug: "kisiye-ozel-hediyelik",
+    categorySlug: "hediyelik-esya",
     conceptSlugs: ["baby-shower-soft", "pink-gold", "bride-to-be"],
     shortDescription: "Özel gün temasına göre kişiselleştirilebilen küçük hatıra.",
     description:
@@ -273,7 +273,7 @@ export const products: readonly Product[] = [
   {
     slug: "hediye-sunum-sepeti",
     name: "Hediye Sunum Sepeti",
-    categorySlug: "kisiye-ozel-hediyelik",
+    categorySlug: "hediyelik-esya",
     conceptSlugs: ["baby-shower-soft", "pink-gold"],
     shortDescription: "Hediyelik ve özel sunumlar için dekoratif sepet.",
     description:
@@ -292,7 +292,7 @@ export const products: readonly Product[] = [
   {
     slug: "saten-kurdele",
     name: "Saten Kurdele",
-    categorySlug: "tul-kurdele-tuhafiye",
+    categorySlug: "tul-cesitleri-kurdele-tuhafiye-aksesuar",
     conceptSlugs: ["pink-gold", "bride-to-be", "baby-shower-soft"],
     shortDescription: "Paketleme, süsleme ve el işi için saten kurdele seçenekleri.",
     description:

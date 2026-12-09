@@ -5,7 +5,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ProductCard } from "@/components/products/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/container";
-import { getPublicProducts } from "@/lib/public-products";
+import { getLocalPartyProducts } from "@/lib/local-party-products";
 import { buildPageMetadata } from "@/lib/seo";
 import {
   getStoreSettings,
@@ -13,23 +13,13 @@ import {
   whatsappHref,
 } from "@/lib/store-settings";
 
-const partyCategorySlugs = new Set([
-  "balonlar",
-  "dogum-gunu",
-  "baby-shower",
-  "cinsiyet-partisi",
-  "soz-nisan-dugun",
-  "kina-bekarliga-veda",
-  "kisiye-ozel-hediyelik",
-]);
-
 const categoryLinks = [
-  ["/kategoriler/balonlar", "Balonlar"],
-  ["/kategoriler/dogum-gunu", "Doğum Günü"],
-  ["/kategoriler/baby-shower", "Baby Shower"],
-  ["/kategoriler/cinsiyet-partisi", "Cinsiyet Partisi"],
-  ["/kategoriler/soz-nisan-dugun", "Söz · Nişan · Düğün"],
-  ["/kategoriler/kina-bekarliga-veda", "Kına & Bekarlığa Veda"],
+  ["/kategoriler/balonlar-balon-aksesuarlari", "Balonlar"],
+  ["/kategoriler/parti-malzemeleri", "Doğum Günü & Parti Malzemeleri"],
+  ["/kategoriler/bebek-dogum-urunleri", "Baby Shower"],
+  ["/kategoriler/baskili-ve-diger-lateks-balonlar", "Cinsiyet Partisi Balonları"],
+  ["/kategoriler/hediyelik-esya", "Hediyelik Eşya"],
+  ["/kategoriler/kina-bekarliga-veda-urunleri", "Kına & Bekarlığa Veda"],
 ] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,11 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GemlikPartySuppliesPage() {
   const [settings, products] = await Promise.all([
     getStoreSettings(),
-    getPublicProducts(),
+    getLocalPartyProducts(),
   ]);
-  const featuredProducts = products
-    .filter((product) => partyCategorySlugs.has(product.categorySlug))
-    .slice(0, 4);
+  const featuredProducts = products.slice(0, 4);
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -159,7 +147,7 @@ export default async function GemlikPartySuppliesPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Link
-                href="/kategoriler/balonlar"
+                href="/kategoriler/balonlar-balon-aksesuarlari"
                 className="rounded-card border border-border bg-surface p-5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <h3 className="bt-display text-2xl font-semibold">
@@ -170,7 +158,7 @@ export default async function GemlikPartySuppliesPage() {
                 </p>
               </Link>
               <Link
-                href="/kategoriler/dogum-gunu"
+                href="/kategoriler/parti-malzemeleri"
                 className="rounded-card border border-border bg-surface p-5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <h3 className="bt-display text-2xl font-semibold">
@@ -181,7 +169,7 @@ export default async function GemlikPartySuppliesPage() {
                 </p>
               </Link>
               <Link
-                href="/kategoriler/baby-shower"
+                href="/kategoriler/bebek-dogum-urunleri"
                 className="rounded-card border border-border bg-surface p-5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <h3 className="bt-display text-2xl font-semibold">
@@ -192,14 +180,14 @@ export default async function GemlikPartySuppliesPage() {
                 </p>
               </Link>
               <Link
-                href="/kategoriler/soz-nisan-dugun"
+                href="/kategoriler/hediyelik-esya"
                 className="rounded-card border border-border bg-surface p-5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <h3 className="bt-display text-2xl font-semibold">
-                  Söz, nişan ve düğün
+                  Söz, nişan ve düğün hediyelikleri
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-muted">
-                  Özel gün sunumları için dekor ve tamamlayıcı detayları incele.
+                  Özel günlerde kullanılabilecek hediyelik seçeneklerini incele.
                 </p>
               </Link>
             </div>
