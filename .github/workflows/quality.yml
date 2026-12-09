@@ -49,6 +49,9 @@ jobs:
       - name: Homepage hero copy and SVG checks
         run: pnpm qa:hero
 
+      - name: Category SEO regression tests
+        run: pnpm qa:seo
+
       - name: Production build
         run: pnpm build
 
