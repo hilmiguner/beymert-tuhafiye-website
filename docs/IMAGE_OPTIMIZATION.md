@@ -253,3 +253,8 @@ Operatör 447 yedeklenmiş orijinalin silinmesini açıkça onayladı. Supabase 
 
 - Admin ekranı 110 tamamlandı, 0 eski kayıt. Bağımsız Supabase sorgusu: 565/565 optimize, 0 legacy, eksik master/türev 0; 1805 nesne, 1695 WebP nesne, 406102351 bayt (387,29 MiB). 110 orijinal rollback için korunuyor. Yeni silme yapılmadı.
 - CMS ortak uploadCmsPhoto akışında sessiz orijinal fallback kaldırıldı. Tarayıcı API/decoder/encoder hatası veya boyut sınırı durumunda açıklayıcı hata, Storage upload başlamadan durur; başarılı durumda üç WebP sürümü ve mevcut kısmi upload temizliği korunur. Alternatif tarayıcı olarak güncel Chrome/Edge önerilir. Yeni davranış tarayıcı uyumluluğunu daraltabilir; gerçek admin testleri yayın öncesinde gerekli. Regresyon testi eklendi; CI 1 Aralık öncesinde yok.
+
+
+## 9 Aralık 2026 — CMS kategori kapakları
+
+Mevcut categories.cover_media_id FK ve admin/anon RLS politikaları kullanılır; migration yok. Admin kategoriyi kaydettikten sonra düzenleme ekranındaki ayrı kapak bölümünden JPEG/PNG/WebP/AVIF (8 MB) yükler, önizler, yeni görsele alt metin verir veya kapağı kaldırır. Ortak uploadCmsPhoto ile categories/<id>/ altında üç WebP nesnesi; public category adapter FK join ve ContentImageView CDN loader kullanır. Ana sayfa, kategori listesi ve detayda mevcut CategoryArtwork fallback korunur; alt kategori detay kartı yalnız kapak varsa görsel alır. Eski kapaklar ve belirsiz hata sonrası yeni yüklemeler otomatik silinmez; gerektiğinde ayrı denetimli Storage temizliği. Compare-and-set ile eski sekme değişiklikleri engellenir. Üretim verisi bu geliştirmede değiştirilmedi. qa:images kapsamına mapping, CDN, CAS, fallback kontrolleri eklendi; gerçek admin tarayıcı testi yayın sonrası yapılmalı.

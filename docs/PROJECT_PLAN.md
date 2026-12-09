@@ -189,6 +189,8 @@ Gerçek ürün yönetimi fazında planlanan içerik modeli:
 
 ### Category
 
+9 Aralık 2026: CMS kapak görseli ekleme/değiştirme/kaldırma, WebP CDN ve mevcut çizim fallback desteği. Ayrıntılar: [IMAGE_OPTIMIZATION.md](IMAGE_OPTIMIZATION.md).
+
 - id
 - slug
 - name

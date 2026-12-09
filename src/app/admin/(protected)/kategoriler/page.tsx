@@ -34,7 +34,7 @@ export default async function AdminCategoriesPage({
   const { data: categories, error: queryError } = await supabase
     .from("categories")
     .select(
-      "id, parent_id, name, slug, description, status, sort_order, updated_at",
+      "id, parent_id, name, slug, description, status, sort_order, updated_at, cover_media_id",
     )
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
@@ -125,6 +125,7 @@ export default async function AdminCategoriesPage({
                   </div>
 
                   <div className="flex items-center gap-4 text-sm text-muted">
+                    <span>{category.cover_media_id ? "Görsel var" : "Görsel yok"}</span>
                     <span>Sıra {category.sort_order}</span>
                     <span className="font-extrabold text-primary">
                       Düzenle →

@@ -102,20 +102,20 @@ export async function createCategoryAction(formData: FormData) {
     }
   }
 
-  const { error } = await supabase.from("categories").insert({
+  const { data: created, error } = await supabase.from("categories").insert({
     ...parsed.values,
     parent_id: parsed.level === 1 ? null : parsed.parentId,
     published_at:
       parsed.values.status === "published" ? new Date().toISOString() : null,
-  });
+  }).select("id").single();
 
-  if (error) {
-    redirect(`/admin/kategoriler/yeni?error=${errorCode(error.code)}`);
+  if (error || !created) {
+    redirect(`/admin/kategoriler/yeni?error=${errorCode(error?.code)}`);
   }
 
   revalidatePath("/admin/kategoriler");
   revalidateCategorySurfaces([parsed.values.slug]);
-  redirect("/admin/kategoriler?success=created");
+  redirect(`/admin/kategoriler/${created.id}`);
 }
 
 export async function updateCategoryAction(formData: FormData) {

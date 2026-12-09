@@ -4,12 +4,13 @@ import { categories as fallbackCategories } from "@/data/categories";
 import { sortPublicCategoriesByHierarchy } from "@/lib/category-hierarchy";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import type { Category, CategoryMotif } from "@/types/category";
+import { categoryCoverImage } from "@/lib/category-cover-image";
 import type { Tables } from "@/types/database";
 
 type CategoryRow = Pick<
   Tables<"categories">,
   "id" | "parent_id" | "slug" | "name" | "description" | "sort_order"
->;
+> & { media_assets: Pick<Tables<"media_assets">, "id" | "storage_path" | "alt_text" | "width" | "height"> | null };
 
 type CategoryPresentation = Pick<
   Category,
@@ -63,6 +64,7 @@ function toPublicCategory(
   index: number,
   parentSlug: string | undefined,
   level: 1 | 2 | 3,
+  publicUrl: (path: string) => string,
 ): Category {
   const fallback = fallbackCategories.find(
     (category) => category.slug === row.slug,
@@ -89,7 +91,7 @@ function toPublicCategory(
     accentSoft: presentation.accentSoft,
     accentDark: presentation.accentDark,
     motif: presentation.motif,
-    coverImage: fallback?.coverImage,
+    coverImage: categoryCoverImage(row.media_assets, row.name, publicUrl) ?? fallback?.coverImage,
     sortOrder: row.sort_order,
     highlights: fallback?.highlights ?? [],
   };
@@ -106,7 +108,7 @@ export const getPublicCategories = cache(
     try {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, parent_id, slug, name, description, sort_order")
+        .select("id, parent_id, slug, name, description, sort_order, media_assets!categories_cover_media_id_fkey(id, storage_path, alt_text, width, height)")
         .eq("status", "published")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
@@ -172,6 +174,7 @@ export const getPublicCategories = cache(
                 index,
                 resolved.parentSlug,
                 resolved.level,
+                (path) => supabase.storage.from("cms-media").getPublicUrl(path).data.publicUrl,
               ),
             ]
           : [];

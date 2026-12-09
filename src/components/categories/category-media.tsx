@@ -5,9 +5,11 @@ import type { Category } from "@/types/category";
 export function CategoryMedia({
   category,
   priority = false,
+  sizes = "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw",
 }: {
   category: Category;
   priority?: boolean;
+  sizes?: string;
 }) {
   if (!category.coverImage) {
     return (
@@ -25,7 +27,7 @@ export function CategoryMedia({
       <ContentImageView
         image={category.coverImage}
         priority={priority}
-        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+        sizes={sizes}
       />
     </div>
   );
