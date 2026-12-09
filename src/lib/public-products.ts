@@ -48,14 +48,12 @@ const knownColorHex: Record<string, string> = {
 };
 
 const artworkByCategory: Record<string, ProductArtworkKind> = {
-  balonlar: "balloon-bouquet",
-  "dogum-gunu": "birthday-table",
-  "baby-shower": "baby-balloons",
-  "cinsiyet-partisi": "reveal-balloon",
-  "soz-nisan-dugun": "engagement-tray",
-  "kina-bekarliga-veda": "bride-set",
-  "kisiye-ozel-hediyelik": "magnet",
-  "tul-kurdele-tuhafiye": "ribbon",
+  "balonlar-balon-aksesuarlari": "balloon-bouquet",
+  "parti-malzemeleri": "birthday-table",
+  "bebek-dogum-urunleri": "baby-balloons",
+  "hediyelik-esya": "engagement-tray",
+  "kina-bekarliga-veda-urunleri": "bride-set",
+  "tul-cesitleri-kurdele-tuhafiye-aksesuar": "ribbon",
 };
 
 function normalizeColorName(value: string) {

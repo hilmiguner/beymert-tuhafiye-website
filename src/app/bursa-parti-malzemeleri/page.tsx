@@ -5,23 +5,13 @@ import { ProductCard } from "@/components/products/product-card";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/container";
-import { getPublicProducts } from "@/lib/public-products";
+import { getLocalPartyProducts } from "@/lib/local-party-products";
 import { buildPageMetadata } from "@/lib/seo";
 import {
   directionsHref,
   getStoreSettings,
   whatsappHref,
 } from "@/lib/store-settings";
-
-const partyCategorySlugs = new Set([
-  "balonlar",
-  "dogum-gunu",
-  "baby-shower",
-  "cinsiyet-partisi",
-  "soz-nisan-dugun",
-  "kina-bekarliga-veda",
-  "kisiye-ozel-hediyelik",
-]);
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -35,11 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BursaPartySuppliesPage() {
   const [settings, products] = await Promise.all([
     getStoreSettings(),
-    getPublicProducts(),
+    getLocalPartyProducts(),
   ]);
-  const featuredProducts = products
-    .filter((product) => partyCategorySlugs.has(product.categorySlug))
-    .slice(0, 4);
+  const featuredProducts = products.slice(0, 4);
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -111,10 +99,10 @@ export default async function BursaPartySuppliesPage() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["/kategoriler/balonlar", "Balonlar"],
-              ["/kategoriler/dogum-gunu", "Doğum Günü"],
-              ["/kategoriler/baby-shower", "Baby Shower"],
-              ["/kategoriler/soz-nisan-dugun", "Söz · Nişan · Düğün"],
+              ["/kategoriler/balonlar-balon-aksesuarlari", "Balonlar"],
+              ["/kategoriler/parti-malzemeleri", "Doğum Günü & Parti Malzemeleri"],
+              ["/kategoriler/bebek-dogum-urunleri", "Baby Shower"],
+              ["/kategoriler/hediyelik-esya", "Hediyelik Eşya"],
             ].map(([href, label]) => (
               <Link
                 key={href}

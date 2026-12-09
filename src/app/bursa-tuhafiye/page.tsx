@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BursaNotionsPage() {
   const [settings, products] = await Promise.all([
     getStoreSettings(),
-    getPublicProductsByCategory("tul-kurdele-tuhafiye"),
+    getPublicProductsByCategory("tul-cesitleri-kurdele-tuhafiye-aksesuar"),
   ]);
 
   return (
@@ -52,7 +52,7 @@ export default async function BursaNotionsPage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/kategoriler/tul-kurdele-tuhafiye">
+            <ButtonLink href="/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar">
               Tuhafiye Kategorisini İncele
             </ButtonLink>
             <ButtonLink

@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GemlikNotionsPage() {
   const [settings, products] = await Promise.all([
     getStoreSettings(),
-    getPublicProductsByCategory("tul-kurdele-tuhafiye"),
+    getPublicProductsByCategory("tul-cesitleri-kurdele-tuhafiye-aksesuar"),
   ]);
 
   return (
@@ -50,7 +50,7 @@ export default async function GemlikNotionsPage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/kategoriler/tul-kurdele-tuhafiye">
+            <ButtonLink href="/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar">
               Tuhafiye Kategorisini İncele
             </ButtonLink>
             <ButtonLink
@@ -194,7 +194,7 @@ export default async function GemlikNotionsPage() {
           </div>
           <div className="mt-8">
             <Link
-              href="/kategoriler/tul-kurdele-tuhafiye"
+              href="/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar"
               className="text-sm font-extrabold text-primary hover:text-primary-hover"
             >
               Tül, kurdele ve tuhafiye kategorisini incele →
@@ -223,24 +223,24 @@ export default async function GemlikNotionsPage() {
                 Söz ve nişan hazırlığında tül ve kurdeleleri masa, tepsi,
                 hediyelik ve dekor detaylarıyla eşleştirmek için{" "}
                 <Link
-                  href="/kategoriler/soz-nisan-dugun"
+                  href="/kategoriler/hediyelik-esya"
                   className="font-extrabold text-primary hover:text-primary-hover"
                 >
-                  söz, nişan ve düğün ürünlerini
+                  hediyelik eşya seçeneklerini
                 </Link>{" "}
                 inceleyebilirsin.
               </p>
               <p>
                 Doğum günü süslemesinde renk bütünlüğü kurmak istiyorsan{" "}
                 <Link
-                  href="/kategoriler/dogum-gunu"
+                  href="/kategoriler/parti-malzemeleri"
                   className="font-extrabold text-primary hover:text-primary-hover"
                 >
                   doğum günü ürünleri
                 </Link>{" "}
                 ve{" "}
                 <Link
-                  href="/kategoriler/balonlar"
+                  href="/kategoriler/balonlar-balon-aksesuarlari"
                   className="font-extrabold text-primary hover:text-primary-hover"
                 >
                   balon seçenekleri
@@ -274,7 +274,7 @@ export default async function GemlikNotionsPage() {
                 </h2>
               </div>
               <Link
-                href="/kategoriler/tul-kurdele-tuhafiye"
+                href="/kategoriler/tul-cesitleri-kurdele-tuhafiye-aksesuar"
                 className="hidden text-sm font-extrabold text-primary sm:block"
               >
                 Kategoriye git →

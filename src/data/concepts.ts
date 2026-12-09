@@ -15,7 +15,7 @@ export const concepts: readonly Concept[] = [
       background: "#f3efe3",
       foreground: "#34402a",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "hediyelik-esya"],
     gallery: [
       {
         title: "Karşılama alanı",
@@ -49,7 +49,7 @@ export const concepts: readonly Concept[] = [
       background: "#fff0f5",
       foreground: "#6f3551",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "hediyelik-esya"],
     gallery: [
       {
         title: "Taç dokunuşu",
@@ -83,7 +83,7 @@ export const concepts: readonly Concept[] = [
       background: "#f7f1ff",
       foreground: "#5d3e71",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "hediyelik-esya"],
     gallery: [
       {
         title: "Pastel balon duvarı",
@@ -117,7 +117,7 @@ export const concepts: readonly Concept[] = [
       background: "#eaf4ec",
       foreground: "#23452e",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "hediyelik-esya"],
     gallery: [
       {
         title: "Saha teması",
@@ -151,7 +151,7 @@ export const concepts: readonly Concept[] = [
       background: "#fff1f5",
       foreground: "#673147",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "soz-nisan-dugun"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "hediyelik-esya"],
     gallery: [
       {
         title: "Pembe ana sahne",
@@ -185,7 +185,7 @@ export const concepts: readonly Concept[] = [
       background: "#edf4fa",
       foreground: "#314a64",
     },
-    relatedCategorySlugs: ["balonlar", "dogum-gunu", "baby-shower"],
+    relatedCategorySlugs: ["balonlar-balon-aksesuarlari", "parti-malzemeleri", "bebek-dogum-urunleri"],
     gallery: [
       {
         title: "Mavi balon sahnesi",
@@ -219,7 +219,7 @@ export const concepts: readonly Concept[] = [
       background: "#faf5ef",
       foreground: "#65545a",
     },
-    relatedCategorySlugs: ["baby-shower", "balonlar", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["bebek-dogum-urunleri", "balonlar-balon-aksesuarlari", "hediyelik-esya"],
     gallery: [
       {
         title: "Pastel karşılama",
@@ -253,7 +253,7 @@ export const concepts: readonly Concept[] = [
       background: "#fff0f5",
       foreground: "#6d3248",
     },
-    relatedCategorySlugs: ["kina-bekarliga-veda", "balonlar", "kisiye-ozel-hediyelik"],
+    relatedCategorySlugs: ["kina-bekarliga-veda-urunleri", "balonlar-balon-aksesuarlari", "hediyelik-esya"],
     gallery: [
       {
         title: "Bride ana alanı",

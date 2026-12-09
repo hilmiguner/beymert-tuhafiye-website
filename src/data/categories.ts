@@ -2,8 +2,8 @@ import type { Category } from "@/types/category";
 
 export const categories: readonly Category[] = [
   {
-    slug: "balonlar",
-    name: "Balonlar",
+    slug: "balonlar-balon-aksesuarlari",
+    name: "Balonlar & Balon Aksesuarları",
     eyebrow: "Partinin imzası",
     shortDescription: "Helyum, folyo, krom ve tematik balon seçenekleri.",
     description:
@@ -16,8 +16,24 @@ export const categories: readonly Category[] = [
     highlights: ["Helyumlu balon", "Folyo balon", "Krom balon", "Tematik seçenekler"],
   },
   {
-    slug: "dogum-gunu",
-    name: "Doğum Günü",
+    slug: "baskili-ve-diger-lateks-balonlar",
+    parentSlug: "balonlar-balon-aksesuarlari",
+    level: 2,
+    name: "Baskılı ve Diğer Lateks Balonlar",
+    eyebrow: "Kutlamaya özel balonlar",
+    shortDescription: "Şeffaf, kalp, cinsiyet, baskılı ve büyük boy lateks balon seçenekleri.",
+    description:
+      "Şeffaf, kalp, cinsiyet belirleme, baskılı ve büyük boy lateks balon seçeneklerini keşfet.",
+    accent: "#9676b9",
+    accentSoft: "#eee8f6",
+    accentDark: "#5e4778",
+    motif: "reveal",
+    sortOrder: 1,
+    highlights: ["Baskılı balonlar", "Lateks balonlar", "Cinsiyet belirleme"],
+  },
+  {
+    slug: "parti-malzemeleri",
+    name: "Parti Malzemeleri",
     eyebrow: "Her yaşa kutlama",
     shortDescription: "Masa, dekor, mum ve tamamlayıcı doğum günü ürünleri.",
     description:
@@ -30,8 +46,8 @@ export const categories: readonly Category[] = [
     highlights: ["Masa dekoru", "Mumlar", "Tematik süsler", "Parti aksesuarları"],
   },
   {
-    slug: "baby-shower",
-    name: "Baby Shower",
+    slug: "bebek-dogum-urunleri",
+    name: "Bebek & Doğum Ürünleri",
     eyebrow: "Tatlı bir başlangıç",
     shortDescription: "Baby shower ve doğum karşılama hazırlıkları.",
     description:
@@ -44,22 +60,8 @@ export const categories: readonly Category[] = [
     highlights: ["Baby shower", "Doğum karşılama", "Hastane süsleme", "Masa detayları"],
   },
   {
-    slug: "cinsiyet-partisi",
-    name: "Cinsiyet Partisi",
-    eyebrow: "Sürpriz anı",
-    shortDescription: "Cinsiyet partisi için pembe, mavi ve nötr konseptler.",
-    description:
-      "Sürpriz anını tamamlayan balon, dekor ve masa ürünleriyle cinsiyet partisi konseptini tek bir dilde kurabilirsin.",
-    accent: "#9676b9",
-    accentSoft: "#eee8f6",
-    accentDark: "#5e4778",
-    motif: "reveal",
-    sortOrder: 4,
-    highlights: ["Pembe & mavi", "Nötr konsept", "Balon dekoru", "Masa aksesuarları"],
-  },
-  {
-    slug: "soz-nisan-dugun",
-    name: "Söz · Nişan · Düğün",
+    slug: "hediyelik-esya",
+    name: "Hediyelik Eşya",
     eyebrow: "Özel anlara zarafet",
     shortDescription: "Söz, nişan, nikah ve düğün hazırlıklarının tamamlayıcıları.",
     description:
@@ -72,8 +74,8 @@ export const categories: readonly Category[] = [
     highlights: ["Söz & nişan", "Nikah", "Düğün", "Sunum detayları"],
   },
   {
-    slug: "kina-bekarliga-veda",
-    name: "Kına & Bekarlığa Veda",
+    slug: "kina-bekarliga-veda-urunleri",
+    name: "Kına & Bekarlığa Veda Ürünleri",
     eyebrow: "Geceye enerji kat",
     shortDescription: "Kına ve bekarlığa veda için eğlenceli parti detayları.",
     description:
@@ -86,22 +88,8 @@ export const categories: readonly Category[] = [
     highlights: ["Kına", "Bride to be", "Parti aksesuarları", "Dekoratif detaylar"],
   },
   {
-    slug: "kisiye-ozel-hediyelik",
-    name: "Kişiye Özel Hediyelik",
-    eyebrow: "Küçük ama özel",
-    shortDescription: "Magnet, sepet ve kişiye özel hazırlanan hediyelikler.",
-    description:
-      "Kutlamanı kişiselleştiren magnet, sepet ve hediyelik seçenekleriyle misafirlerin için hatırlanacak küçük detaylar hazırlayabilirsin.",
-    accent: "#d98772",
-    accentSoft: "#fae9e3",
-    accentDark: "#8a5142",
-    motif: "gift",
-    sortOrder: 7,
-    highlights: ["Magnet", "Hediyelik", "Sunum sepeti", "Kişiselleştirme"],
-  },
-  {
-    slug: "tul-kurdele-tuhafiye",
-    name: "Tül · Kurdele · Tuhafiye",
+    slug: "tul-cesitleri-kurdele-tuhafiye-aksesuar",
+    name: "Tül Çeşitleri, Kurdele, Tuhafiye & Aksesuar",
     eyebrow: "Detayları tamamla",
     shortDescription: "Tül, kurdele ve yaratıcı hazırlıklara eşlik eden tuhafiye ürünleri.",
     description:

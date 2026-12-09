@@ -12,7 +12,7 @@ type CategorySeoContent = {
 };
 
 const categorySeoBySlug: Record<string, Omit<CategorySeoContent, "description"> & { description: string }> = {
-  balonlar: {
+  "balonlar-balon-aksesuarlari": {
     title: "Gemlik Balon & Helyumlu Balon",
     description:
       "Gemlik’te helyumlu, folyo, krom ve tematik balon seçeneklerini Beymert’te keşfedin; güncel renk ve stok bilgisini mağazadan doğrulayın.",
@@ -24,8 +24,8 @@ const categorySeoBySlug: Record<string, Omit<CategorySeoContent, "description"> 
     regionalPageHref: "/bursa-parti-malzemeleri",
     regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
   },
-  "dogum-gunu": {
-    title: "Gemlik Doğum Günü Malzemeleri",
+  "parti-malzemeleri": {
+    title: "Gemlik Parti & Doğum Günü Malzemeleri",
     description:
       "Gemlik’te doğum günü malzemeleri, masa dekoru, mum, tematik süs ve parti aksesuarlarını Beymert’te keşfedin.",
     localHeading: "Gemlik’te doğum günü hazırlığını tek tema etrafında toparla.",
@@ -36,8 +36,8 @@ const categorySeoBySlug: Record<string, Omit<CategorySeoContent, "description"> 
     regionalPageHref: "/bursa-parti-malzemeleri",
     regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
   },
-  "baby-shower": {
-    title: "Gemlik Baby Shower Malzemeleri",
+  "bebek-dogum-urunleri": {
+    title: "Gemlik Bebek & Baby Shower Ürünleri",
     description:
       "Gemlik’te baby shower, doğum karşılama ve hastane süsleme için balon, masa ve tamamlayıcı ürünleri Beymert’te keşfedin.",
     localHeading: "Baby shower hazırlığında renk ve ürün gruplarını birlikte planla.",
@@ -48,31 +48,19 @@ const categorySeoBySlug: Record<string, Omit<CategorySeoContent, "description"> 
     regionalPageHref: "/bursa-parti-malzemeleri",
     regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
   },
-  "cinsiyet-partisi": {
-    title: "Gemlik Cinsiyet Partisi Malzemeleri",
+  "hediyelik-esya": {
+    title: "Gemlik Hediyelik Eşya",
     description:
-      "Gemlik’te cinsiyet partisi için pembe, mavi ve nötr konseptlere uygun balon, dekor ve masa ürünlerini Beymert’te keşfedin.",
-    localHeading: "Sürpriz anını tek bir renk ve konsept diliyle destekle.",
+      "Gemlik’te hediyelik eşya seçeneklerini Beymert’te keşfedin; özel günler için güncel ürünleri mağazadan doğrulayın.",
+    localHeading: "Özel günler için hediyelik seçeneklerini keşfet.",
     localDescription:
-      "Cinsiyet partisi hazırlığında balon ve masa ürünleri genellikle konseptin ana görsel dilini oluşturur. Renk ve stok durumunu etkinlik öncesinde mağazadan doğrulayabilirsin.",
+      "Hediyelik seçerken kutlamanın türünü ve kullanım amacını göz önünde bulundurabilir, güncel seçenekleri mağazadan doğrulayabilirsin.",
     localPageHref: "/gemlik-parti-malzemeleri",
     localPageLabel: "Gemlik parti malzemeleri sayfasına git",
     regionalPageHref: "/bursa-parti-malzemeleri",
     regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
   },
-  "soz-nisan-dugun": {
-    title: "Gemlik Söz, Nişan & Düğün Malzemeleri",
-    description:
-      "Gemlik’te söz, nişan, nikah ve düğün hazırlıkları için sunum, dekor, kurdele ve tamamlayıcı ürünleri Beymert’te keşfedin.",
-    localHeading: "Söz, nişan ve düğün detaylarını birbiriyle uyumlu seç.",
-    localDescription:
-      "Masa, sunum, kurdele ve dekoratif tamamlayıcıları aynı renk ailesi veya konsept üzerinden planlamak özel gün hazırlığını daha tutarlı hale getirir.",
-    localPageHref: "/gemlik-parti-malzemeleri",
-    localPageLabel: "Gemlik parti malzemeleri sayfasına git",
-    regionalPageHref: "/bursa-parti-malzemeleri",
-    regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
-  },
-  "kina-bekarliga-veda": {
+  "kina-bekarliga-veda-urunleri": {
     title: "Gemlik Kına & Bekarlığa Veda Malzemeleri",
     description:
       "Gemlik’te kına gecesi ve bekarlığa veda için parti aksesuarı, dekor ve konsept tamamlayıcılarını Beymert’te keşfedin.",
@@ -84,19 +72,7 @@ const categorySeoBySlug: Record<string, Omit<CategorySeoContent, "description"> 
     regionalPageHref: "/bursa-parti-malzemeleri",
     regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
   },
-  "kisiye-ozel-hediyelik": {
-    title: "Gemlik Kişiye Özel Hediyelik",
-    description:
-      "Gemlik’te kişiye özel hediyelik, magnet, sunum sepeti ve özel gün tamamlayıcılarını Beymert’te keşfedin.",
-    localHeading: "Küçük hediyelikleri kutlamanın konseptiyle eşleştir.",
-    localDescription:
-      "Hediyelik ve sunum detayları, ana kutlama temasındaki renk ve malzemelerle birlikte düşünüldüğünde daha bütünlüklü bir sonuç verir.",
-    localPageHref: "/gemlik-parti-malzemeleri",
-    localPageLabel: "Gemlik parti malzemeleri sayfasına git",
-    regionalPageHref: "/bursa-parti-malzemeleri",
-    regionalPageLabel: "Bursa parti malzemeleri sayfasını incele",
-  },
-  "tul-kurdele-tuhafiye": {
+  "tul-cesitleri-kurdele-tuhafiye-aksesuar": {
     title: "Gemlik Tül, Kurdele & Tuhafiye",
     description:
       "Gemlik’te tül, saten kurdele, paketleme ve özel gün hazırlıklarında kullanılan tuhafiye ürünlerini Beymert’te keşfedin.",
