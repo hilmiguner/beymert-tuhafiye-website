@@ -268,3 +268,8 @@ Her hedef için üç bilgi yeterli:
 3. NOK ise kısa açıklama + mümkünse ekran görüntüsü
 
 Browser/device QA bittikten sonra final domain, `NEXT_PUBLIC_SITE_URL`, Lighthouse ve Search Console aşamasına geçilir.
+
+
+## Live NAP gate (SEO V2)
+
+`pnpm qa:live` targets https://www.beymerttuhafiye.com explicitly and checks live sitemap routes, NAP, Store identity, homepage WebSite, BreadcrumbList paths and existing smoke requirements. Local CI uses the fallback catalogue and is not proof of CMS production NAP. Do not override owner-verified NAP defaults merely to turn a live failure into a pass. Changes to production store settings require separate approval; verify exact live address and phone on homepage, contact and all sampled pages after release.

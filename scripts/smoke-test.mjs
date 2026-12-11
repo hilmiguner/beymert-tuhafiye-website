@@ -1,12 +1,14 @@
 import process from "node:process";
 
+const production = process.argv.includes("--production");
+const productionOrigin = "https://www.beymerttuhafiye.com";
 const baseUrl = (
-  process.env.SMOKE_BASE_URL?.trim() || "http://localhost:3000"
+  production ? productionOrigin : process.env.SMOKE_BASE_URL?.trim() || "http://localhost:3000"
 ).replace(/\/+$/, "");
 
 const timeoutMs = Number(process.env.SMOKE_TIMEOUT_MS ?? 10000);
 const expectedCanonicalOrigin =
-  process.env.SMOKE_CANONICAL_ORIGIN?.trim().replace(/\/+$/, "") || null;
+  production ? productionOrigin : process.env.SMOKE_CANONICAL_ORIGIN?.trim().replace(/\/+$/, "") || null;
 const requireAdminAuth =
   process.env.SMOKE_REQUIRE_ADMIN_AUTH?.trim().toLowerCase() === "true";
 const expectedPaths = (process.env.SMOKE_EXPECT_PATHS ?? "")
@@ -16,6 +18,7 @@ const expectedPaths = (process.env.SMOKE_EXPECT_PATHS ?? "")
   .map((value) => (value.startsWith("/") ? value : `/${value}`));
 
 const expectedNap = {
+  name: process.env.SMOKE_EXPECT_NAP_NAME?.trim() || "Beymert Tuhafiye",
   address:
     process.env.SMOKE_EXPECT_NAP_ADDRESS?.trim() ||
     "Hamidiye Mahallesi, Kuşlu Sokak, Semöz Apartmanı No: 2/A, Gemlik/Bursa",
@@ -29,7 +32,7 @@ const expectedNap = {
 };
 
 const forbiddenNapFragments = (
-  process.env.SMOKE_FORBIDDEN_NAP_FRAGMENTS ?? "Irmak Sok|32/1C"
+  process.env.SMOKE_FORBIDDEN_NAP_FRAGMENTS ?? "Irmak Sok|32/1C|32/C"
 )
   .split("|")
   .map((value) => value.trim())
@@ -252,19 +255,63 @@ function assertHeadingStructure(html, pathname) {
   }
 }
 
-function assertStructuredDataJson(html, pathname) {
-  const scripts = [
-    ...html.matchAll(
-      /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
-    ),
-  ];
-
-  for (const [index, match] of scripts.entries()) {
+function assertStructuredDataJson(html, pathname, routePaths) {
+  const nodes = [];
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      JSON.parse(match[1]);
+      const data = JSON.parse(match[1]);
+      nodes.push(...(Array.isArray(data?.["@graph"]) ? data["@graph"] : [data]));
     } catch {
-      fail(`${pathname}: invalid JSON-LD in structured data block ${index + 1}`);
+      fail(`${pathname}: invalid JSON-LD`);
     }
+  }
+  const origin = expectedCanonicalOrigin ?? baseUrl;
+  const stores = nodes.filter(node => node?.["@type"] === "Store");
+  const websites = nodes.filter(node => node?.["@type"] === "WebSite");
+  const store = stores[0];
+  const expectedStreet = expectedNap.address.replace(/\s*,?\s*Gemlik\/Bursa$/i, "").replace(/\s+/g, " ").trim();
+  if (stores.length !== 1 || store?.["@id"] !== origin + "#business" || store?.url !== origin
+    || store?.name !== expectedNap.name || store?.telephone !== expectedNap.phoneE164
+    || store?.address?.streetAddress !== expectedStreet || store?.address?.addressLocality !== "Gemlik"
+    || store?.address?.addressRegion !== "Bursa" || store?.address?.addressCountry !== "TR") {
+    fail(`${pathname}: structured Store identity, telephone or address mismatch`);
+  }
+  try {
+    if (new URL(store?.hasMap).searchParams.get("query_place_id") !== expectedNap.googlePlaceId) fail(`${pathname}: Store map identity mismatch`);
+  } catch {
+    fail(`${pathname}: Store map URL missing or invalid`);
+  }
+  for (const key of ["priceRange", "aggregateRating", "review", "offers", "geo"]) {
+    if (store && Object.hasOwn(store, key)) fail(`${pathname}: unverified Store field ${key}`);
+  }
+  if (pathname === "/") {
+    const website = websites[0];
+    if (websites.length !== 1 || website?.["@id"] !== origin + "#website" || website?.url !== origin
+      || website?.publisher?.["@id"] !== origin + "#business" || website?.name !== expectedNap.name
+      || website?.inLanguage !== "tr-TR") fail("Homepage WebSite identity mismatch");
+  } else if (websites.length) fail(`${pathname}: WebSite node must be on homepage only`);
+  const crumbs = nodes.filter(node => node?.["@type"] === "BreadcrumbList");
+  const required = /^\/(urunler|kategoriler|konseptler)\//.test(pathname)
+    || /^\/(gemlik|bursa)-(parti-malzemeleri|tuhafiye)$/.test(pathname);
+  if (required && crumbs.length !== 1) fail(`${pathname}: missing or duplicate BreadcrumbList`);
+  for (const crumb of crumbs) {
+    const items = crumb.itemListElement;
+    if (!Array.isArray(items) || items.length < 2) {
+      fail(`${pathname}: invalid breadcrumb length`);
+      continue;
+    }
+    const seen = new Set();
+    for (const [index, item] of items.entries()) {
+      try {
+        const url = new URL(item.item);
+        if (item["@type"] !== "ListItem" || item.position !== index + 1 || !item.name?.trim()
+          || url.origin !== origin || !routePaths.has(url.pathname) || seen.has(url.href)) {
+          fail(`${pathname}: invalid breadcrumb item ${index + 1}`);
+        }
+        seen.add(url.href);
+      } catch { fail(`${pathname}: invalid breadcrumb URL`); }
+    }
+    if (new URL(items[items.length - 1].item, origin).pathname !== pathname) fail(`${pathname}: breadcrumb final path mismatch`);
   }
 }
 
@@ -469,7 +516,7 @@ for (const pathname of routePaths) {
     if (!navigation || !navigation.includes('aria-current="page"') || !navigation.includes('href="/urunler"')) fail(`${pathname}: visible breadcrumb missing`);
     if (navigation && !navigation.includes('href="/kategoriler/')) fail(`${pathname}: no linked category in breadcrumb`);
   }
-  assertStructuredDataJson(html, pathname);
+  assertStructuredDataJson(html, pathname, routePaths);
   assertNapConsistency(html, pathname);
   assertOpeningHours(html, pathname);
   publicMetadata.push({ pathname, ...metadata });

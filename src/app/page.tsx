@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WebsiteStructuredData } from "@/components/seo/structured-data";
 import { AnimatedShowcaseSection } from "@/components/sections/animated-showcase-section";
 import { CategoriesSection } from "@/components/sections/categories-section";
 import { ConceptsSection } from "@/components/sections/concepts-section";
@@ -29,6 +30,7 @@ export default async function Home() {
   const whatsappUrl = whatsappHref(settings);
   return (
     <main id="main-content" tabIndex={-1}>
+      <WebsiteStructuredData settings={settings} />
       <HeroSection
         shortName={settings.shortName}
         whatsappUrl={whatsappUrl}
