@@ -1,6 +1,10 @@
 import Link from "next/link";
 
 import { Container, Section } from "@/components/ui/container";
+import { LocalCatalogueLinks } from "@/components/sections/local-catalogue-links";
+import { getLocalGuideGroups, homeGuideSlugs } from "@/lib/local-guide-content";
+import { getPublicCategories } from "@/lib/public-categories";
+import { getPublicProducts } from "@/lib/public-products";
 
 const localPages = [
   {
@@ -8,32 +12,34 @@ const localPages = [
     eyebrow: "Gemlik parti malzemeleri",
     title: "Balon, doğum günü ve özel gün ürünleri",
     description:
-      "Helyumlu ve folyo balonlardan doğum günü, baby shower, cinsiyet partisi, söz ve nişan hazırlıklarına kadar kutlama ürünlerini keşfet.",
+      "Folyo ve helyumlu balonlardan banner, masa ve ikram ürünlerine kadar doğum günü hazırlıklarını katalogdan keşfet.",
   },
   {
     href: "/gemlik-tuhafiye",
     eyebrow: "Gemlik tuhafiye",
     title: "Tül, kurdele ve tamamlayıcı detaylar",
     description:
-      "Tül, saten kurdele, süsleme ve özel gün hazırlıklarında kullanılan tamamlayıcı tuhafiye ürünlerine göz at.",
+      "Tül ve saten kurdele hakkında bilgi al; hediye kutusu, çanta ve paketleme kategorilerini de incele.",
   },
   {
     href: "/bursa-parti-malzemeleri",
     eyebrow: "Bursa parti malzemeleri",
     title: "Bursa genelinden parti ürünü arayanlar için Gemlik mağazası",
     description:
-      "Bursa’da parti malzemesi ararken Gemlik’teki fiziksel mağazamızın balon, doğum günü ve özel gün ürünlerini keşfet.",
+      "Bursa’dan gelmeden önce ürünleri karşılaştır, aradığın modeli sor ve Gemlik mağazasının gerçek konumunu gör.",
   },
   {
     href: "/bursa-tuhafiye",
     eyebrow: "Bursa tuhafiye",
     title: "Bursa’da tül ve kurdele için Gemlik’te yerel seçenek",
     description:
-      "Tül, saten kurdele ve özel gün tamamlayıcılarını Bursa’nın Gemlik ilçesindeki mağazamızda incele.",
+      "Renk ve ölçü ihtiyaçlarını belirle, paketleme seçeneklerini incele ve Bursa’nın Gemlik ilçesindeki mağazaya ulaş.",
   },
 ] as const;
 
-export function LocalSeoSection() {
+export async function LocalSeoSection() {
+  const [categories, products] = await Promise.all([getPublicCategories(), getPublicProducts()]);
+  const groups = getLocalGuideGroups(homeGuideSlugs, categories, products);
   return (
     <Section className="border-y border-border bg-surface">
       <Container>
@@ -67,6 +73,10 @@ export function LocalSeoSection() {
               </span>
             </Link>
           ))}
+        </div>
+        <div className="mt-10">
+          <h2 className="bt-display text-3xl font-semibold sm:text-4xl">Katalogdan doğrudan ürün gruplarına ulaş.</h2>
+          <LocalCatalogueLinks groups={groups} />
         </div>
       </Container>
     </Section>

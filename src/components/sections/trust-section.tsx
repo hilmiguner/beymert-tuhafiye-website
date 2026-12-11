@@ -20,7 +20,7 @@ const reasons = [
     number: "03",
     title: "Farklı özel günlere tek noktadan başlangıç",
     description:
-      "Doğum gününden baby shower’a, söz ve nişandan kişiye özel hediyeliklere kadar farklı ihtiyaçları aynı vitrinde keşfedebilirsin.",
+      "Doğum günü balonlarından masa ve ikram ürünlerine, hediye kutularından tül ve kurdeleye kadar farklı hazırlıkları aynı vitrinde planlayabilirsin.",
   },
 ] as const;
 

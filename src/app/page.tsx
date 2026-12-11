@@ -16,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getStoreSettings();
 
   return buildPageMetadata({
-    title: `Gemlik Parti Malzemeleri & Tuhafiye | ${settings.shortName}`,
+    title: `${settings.shortName} | Gemlik Balon, Parti ve Hediyelik`,
     description:
-      "Gemlik’te parti malzemeleri, balon, doğum günü, baby shower, söz-nişan-düğün ürünleri, hediyelikler, tül ve kurdele seçeneklerini keşfedin.",
+      "Gemlik’te Beymert Tuhafiye’nin balon, parti süsleri, hediye kutuları, tül ve kurdele kataloğunu keşfet. Mağaza bilgileri ve WhatsApp iletişimi.",
     path: "/",
     absoluteTitle: true,
   });

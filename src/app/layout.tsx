@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.shortName}`,
     },
     description:
-      "Gemlik'te parti malzemeleri, helyumlu ve folyo balonlar, doğum günü, baby shower, cinsiyet partisi, söz-nişan-düğün ürünleri, hediyelikler ve tuhafiye seçenekleri.",
+      "Gemlik’te balon, parti malzemeleri, hediye kutuları, paketleme, tül ve kurdele ürünleri için Beymert Tuhafiye kataloğu ve mağaza bilgileri.",
     robots: {
       index: true,
       follow: true,
