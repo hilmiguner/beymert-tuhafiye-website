@@ -23,7 +23,7 @@ export const categories: readonly Category[] = [
     eyebrow: "Kutlamaya özel balonlar",
     shortDescription: "Şeffaf, kalp, cinsiyet, baskılı ve büyük boy lateks balon seçenekleri.",
     description:
-      "Şeffaf, kalp, cinsiyet belirleme, baskılı ve büyük boy lateks balon seçeneklerini keşfet.",
+      "Şeffaf, kalp şeklinde, cinsiyet belirleme, baskılı ve büyük boy lateks balon seçeneklerini keşfet. Güncel renk ve modelleri Beymert’in Gemlik mağazasından doğrulayabilirsin.",
     accent: "#9676b9",
     accentSoft: "#eee8f6",
     accentDark: "#5e4778",
@@ -62,16 +62,16 @@ export const categories: readonly Category[] = [
   {
     slug: "hediyelik-esya",
     name: "Hediyelik Eşya",
-    eyebrow: "Özel anlara zarafet",
-    shortDescription: "Söz, nişan, nikah ve düğün hazırlıklarının tamamlayıcıları.",
+    eyebrow: "Özel günlere hediyeler",
+    shortDescription: "Özel günler için hediyelik eşya seçenekleri.",
     description:
-      "Söz, nişan, nikah ve düğün hazırlıklarında masa, sunum, kurdele ve dekoratif tamamlayıcılarla daha bütünlüklü bir görünüm oluştur.",
+      "Doğum günü ve diğer özel günler için hediye seçerken kutlamanın türünü, hediye alacağın kişiyi ve sunum biçimini göz önünde bulundurabilirsin. Hediyelik eşya seçenekleri hakkında Beymert’in Gemlik mağazasından güncel bilgi alabilirsin.",
     accent: "#a36c55",
     accentSoft: "#f5e9e3",
     accentDark: "#684434",
-    motif: "wedding",
+    motif: "gift",
     sortOrder: 5,
-    highlights: ["Söz & nişan", "Nikah", "Düğün", "Sunum detayları"],
+    highlights: ["Hediye seçimi", "Özel günler", "Sunum detayları"],
   },
   {
     slug: "kina-bekarliga-veda-urunleri",
@@ -79,7 +79,7 @@ export const categories: readonly Category[] = [
     eyebrow: "Geceye enerji kat",
     shortDescription: "Kına ve bekarlığa veda için eğlenceli parti detayları.",
     description:
-      "Kına ve bekarlığa veda gecelerini daha enerjik hale getiren aksesuar, dekor ve konsept tamamlayıcılarını bir arada keşfet.",
+      "Kına gecesi ve bekarlığa veda kutlamalarında kullanabileceğin aksesuar, dekor ve konsept tamamlayıcılarını planlamak için Beymert’in Gemlik mağazasından bilgi alabilirsin. Güncel ürün ve renk seçeneklerini mağazadan doğrulayabilirsin.",
     accent: "#ba4e70",
     accentSoft: "#f8e1e8",
     accentDark: "#793047",
