@@ -16,6 +16,7 @@ import {
   getPublicProductBySlug,
   getRelatedPublicProducts,
 } from "@/lib/public-products";
+import { getProductSeo, resolveProductCategories } from "@/lib/product-seo";
 import { buildPageMetadata } from "@/lib/seo";
 import { getStoreSettings, whatsappHref } from "@/lib/store-settings";
 
@@ -33,10 +34,12 @@ export async function generateMetadata({
     return { title: "Ürün bulunamadı" };
   }
 
+  const seo = getProductSeo(product);
   return buildPageMetadata({
-    title: product.name,
-    description: product.shortDescription,
+    title: seo.title,
+    description: seo.description,
     path: `/urunler/${product.slug}`,
+    socialImage: seo.image,
   });
 }
 
@@ -53,22 +56,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const category = categories.find(
-    (candidate) => candidate.slug === product.categorySlug,
-  );
+  const assignedCategories = resolveProductCategories(product, categories);
+  const category = assignedCategories[0];
   const categoryAncestors = category
     ? getCategoryAncestors(categories, category.slug)
     : [];
-  const assignedCategorySlugs = new Set(
-    product.categorySlugs && product.categorySlugs.length > 0
-      ? product.categorySlugs
-      : product.categorySlug
-        ? [product.categorySlug]
-        : [],
-  );
-  const assignedCategories = categories.filter((candidate) =>
-    assignedCategorySlugs.has(candidate.slug),
-  );
+  const breadcrumbItems = [
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Ürünler", path: "/urunler" },
+    ...categoryAncestors.map((ancestor) => ({
+      name: ancestor.name,
+      path: `/kategoriler/${ancestor.slug}`,
+    })),
+    ...(category ? [{ name: category.name, path: `/kategoriler/${category.slug}` }] : []),
+    { name: product.name, path: `/urunler/${product.slug}` },
+  ];
   const relatedProducts = await getRelatedPublicProducts(product);
   const relatedConcepts = concepts.filter((concept) =>
     product.conceptSlugs.includes(concept.slug),
@@ -81,27 +83,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <ProductVariantProvider>
     <main id="main-content" tabIndex={-1}>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Ana Sayfa", path: "/" },
-          { name: "Ürünler", path: "/urunler" },
-          ...categoryAncestors.map((ancestor) => ({
-            name: ancestor.name,
-            path: `/kategoriler/${ancestor.slug}`,
-          })),
-          ...(category
-            ? [
-                {
-                  name: category.name,
-                  path: `/kategoriler/${category.slug}`,
-                },
-              ]
-            : []),
-          { name: product.name, path: `/urunler/${product.slug}` },
-        ]}
-      />
+      <BreadcrumbJsonLd items={breadcrumbItems} />
       <Section className="border-b border-border bg-surface-muted/30">
         <Container>
+          <nav aria-label="Sayfa konumu" className="mb-6 text-xs font-semibold text-muted">
+            <ol className="flex flex-wrap items-center gap-2">
+              {breadcrumbItems.map((item, index) => (
+                <li key={item.path} className="flex items-center gap-2">
+                  {index > 0 ? <span aria-hidden="true">›</span> : null}
+                  {index === breadcrumbItems.length - 1 ? (
+                    <span aria-current="page">{item.name}</span>
+                  ) : (
+                    <Link href={item.path} className="hover:text-primary">{item.name}</Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <ProductVariantHero product={product} />
 

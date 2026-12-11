@@ -18,7 +18,7 @@
     "qa:images": "node --test scripts/test-cms-image-paths.mjs",
     "qa:catalog": "node --test scripts/test-product-catalog-payload.mjs",
     "qa:hero": "node --test scripts/test-home-hero.mjs",
-    "qa:seo": "node --test scripts/test-category-seo.mjs"
+    "qa:seo": "node --test scripts/test-category-seo.mjs scripts/test-product-seo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",
