@@ -1,4 +1,5 @@
 import process from "node:process";
+import { routeFamilyCountError } from "./lib/smoke-route-count.mjs";
 
 const production = process.argv.includes("--production");
 const productionOrigin = "https://www.beymerttuhafiye.com";
@@ -440,11 +441,11 @@ function auditDuplicateMetadata(entries) {
   }
 }
 
-function assertRouteFamily(routePaths, prefix, label) {
+function assertRouteFamily(routePaths, prefix, label, expected) {
   const count = [...routePaths].filter((path) => path.startsWith(prefix)).length;
-
-  if (count === 0) {
-    fail(`sitemap.xml does not contain a dynamic ${label} route (${prefix}*)`);
+  const error = routeFamilyCountError(count, label, expected);
+  if (error) {
+    fail(error);
   } else {
     line(`OK  sitemap ${label} detail routes: ${count}`);
   }
@@ -481,7 +482,7 @@ for (const entry of sitemapEntries) {
 
 assertRouteFamily(routePaths, "/urunler/", "product");
 assertRouteFamily(routePaths, "/kategoriler/", "category");
-assertRouteFamily(routePaths, "/konseptler/", "concept");
+assertRouteFamily(routePaths, "/konseptler/", "concept", process.env.SMOKE_EXPECT_CONCEPT_COUNT);
 
 for (const expectedPath of expectedPaths) {
   if (!routePaths.has(expectedPath)) {
