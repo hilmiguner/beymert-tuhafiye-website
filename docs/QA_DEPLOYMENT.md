@@ -273,3 +273,14 @@ Browser/device QA bittikten sonra final domain, `NEXT_PUBLIC_SITE_URL`, Lighthou
 ## Live NAP gate (SEO V2)
 
 `pnpm qa:live` targets https://www.beymerttuhafiye.com explicitly and checks live sitemap routes, NAP, Store identity, homepage WebSite, BreadcrumbList paths and existing smoke requirements. Local CI uses the fallback catalogue and is not proof of CMS production NAP. Do not override owner-verified NAP defaults merely to turn a live failure into a pass. Changes to production store settings require separate approval; verify exact live address and phone on homepage, contact and all sampled pages after release.
+
+
+When all concepts are intentionally draft, independently read the published concept count from CMS, then supply the exact expected count. As of 11 December 2026 there are zero published concepts. PowerShell:
+
+```powershell
+$env:SMOKE_EXPECT_CONCEPT_COUNT = "0"
+pnpm qa:live
+Remove-Item Env:SMOKE_EXPECT_CONCEPT_COUNT
+```
+
+Do not use zero if CMS contains published concepts. A mismatch fails; missing dynamic product/category routes and default CI concept checks remain errors. This is an operator-supplied expectation, not a blanket exemption or an automatic publication change.
