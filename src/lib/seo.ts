@@ -31,11 +31,13 @@ export async function buildPageMetadata({
   description,
   path,
   absoluteTitle = false,
+  socialImage,
 }: {
   title: string;
   description: string;
   path: string;
   absoluteTitle?: boolean;
+  socialImage?: { url: string; alt: string };
 }): Promise<Metadata> {
   const settings = await getStoreSettings();
   const socialTitle = absoluteTitle
@@ -55,9 +57,11 @@ export async function buildPageMetadata({
       title: socialTitle,
       description,
       url: absoluteUrl(path),
+      ...(socialImage ? { images: [socialImage] } : {}),
     },
     twitter: {
-      card: "summary",
+      card: socialImage ? "summary_large_image" : "summary",
+      ...(socialImage ? { images: [socialImage] } : {}),
       title: socialTitle,
       description,
     },

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { products as fallbackProducts } from "@/data/products";
 import { getCategoryDescendantSlugs } from "@/lib/category-hierarchy";
 import { getPublicCategories } from "@/lib/public-categories";
+import { improveProductImageAlts } from "@/lib/product-seo";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import type {
   Product,
@@ -332,7 +333,7 @@ export const getPublicProducts = cache(
             ? row.colors
             : fallback?.colors.map((color) => color.name) ?? [];
         const relatedConcepts = conceptsByProduct.get(row.id);
-        const media = (mediaByProduct.get(row.id) ?? [])
+        const rawMedia = (mediaByProduct.get(row.id) ?? [])
           .sort(
             (a, b) =>
               Number(b.isCover) - Number(a.isCover) ||
@@ -348,6 +349,7 @@ export const getPublicProducts = cache(
             width: item.width ?? 1600,
             height: item.height ?? 1200,
           }));
+        const media = improveProductImageAlts(rawMedia, row);
         const mediaById = new Map(
           media
             .filter((item) => item.mediaId)

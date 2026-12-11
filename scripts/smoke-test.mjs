@@ -56,7 +56,7 @@ function normalizeText(value) {
   return value
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#39;|&#x27;|&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/\s+/g, " ")
@@ -462,6 +462,13 @@ for (const pathname of routePaths) {
   const html = await response.text();
   const metadata = assertPublicMetadata(html, pathname);
   assertHeadingStructure(html, pathname);
+  if (pathname.startsWith("/urunler/")) {
+    if (!metadata.title?.includes(" – Gemlik")) fail(`${pathname}: local product title missing`);
+    if (!metadata.description || metadata.description.length > 160) fail(`${pathname}: product description exceeds 160 characters or is missing`);
+    const navigation = html.match(/<nav\b[^>]*aria-label=["']Sayfa konumu["'][^>]*>[\s\S]*?<\/nav>/i)?.[0];
+    if (!navigation || !navigation.includes('aria-current="page"') || !navigation.includes('href="/urunler"')) fail(`${pathname}: visible breadcrumb missing`);
+    if (navigation && !navigation.includes('href="/kategoriler/')) fail(`${pathname}: no linked category in breadcrumb`);
+  }
   assertStructuredDataJson(html, pathname);
   assertNapConsistency(html, pathname);
   assertOpeningHours(html, pathname);
