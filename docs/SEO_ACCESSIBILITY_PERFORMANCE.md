@@ -299,3 +299,11 @@ procedure are documented in [IMAGE_OPTIMIZATION.md](IMAGE_OPTIMIZATION.md).
 - Visible breadcrumbs use deepest assigned public category with stable ties; ancestor/category links align with BreadcrumbList. No changes to product assignments or publication state.
 - Product rich results require review, aggregateRating or offers (Google Search Central product-snippet docs). Catalogue does not have verified offers/reviews; no Product or Offer rich-result markup is introduced, and existing BreadcrumbList/Store/WebSite preserved. No claim of rich-result eligibility or indexation.
 - QA: qa:seo includes product regressions; smoke checks title, description and visible category breadcrumbs. Preview and production should validate all published product pages and sitemap separately. No GSC traffic claims. No image quota changes or extra CI.
+
+
+## 11 Aralık 2026 — SEO V2 / yerel sayfalar ve ana sayfa
+
+- Base 245827b (#57). Four existing local landing URLs retained, with distinct Gemlik shopping guidance vs Bursa visit planning. Both Bursa pages explicitly identify the sole Gemlik store. No new location, fabricated price, stock, rating or service claim. Address, phone, hours and directions remain CMS-driven.
+- New public-catalogue links use current published categories, their descendants and multi-category product assignments; omit missing/draft slugs, do not invent inventory, and use text-only links for examples. Empty published categories point to the category and contact advice, not fake products. Product-card sections remain capped at four; selection is diversified and deduplicated. Packaging is shown as a complementary, separate category alongside notions.
+- Homepage brand-oriented metadata, current catalogue copy and direct category/product links; approved hero artwork and WhatsApp CTA unchanged. No extra images added to text guide, no change to loader, CMS writes or product assignments.
+- qa:seo and smoke cover local-guide distinctness, regional disclosure, sitemap links, published filtering and fallback data. Real Search Console query data not available; keyword cannibalization and organic traffic outcomes remain unmeasured. No new URLs or redirects.

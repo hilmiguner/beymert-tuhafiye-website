@@ -520,6 +520,10 @@ if (rootResponse?.ok) {
   }
 
   const html = await rootResponse.text();
+  if (!html.includes('data-local-catalogue="true"')) fail("Homepage missing catalogue guide");
+  for (const path of ["/gemlik-parti-malzemeleri", "/gemlik-tuhafiye", "/bursa-parti-malzemeleri", "/bursa-tuhafiye"]) {
+    if (!html.includes(`href="${path}"`)) fail(`Homepage missing local guide ${path}`);
+  }
   if (!/<html\b[^>]*\blang=["']tr["']/i.test(html)) {
     fail("Root document does not declare lang=tr");
   }
@@ -582,6 +586,12 @@ for (const localPath of localSeoPages) {
   const html = await page.text();
   const categoryLinks = [...new Set([...html.matchAll(/<a\b[^>]*>/gi)].map(m => getAttribute(m[0], "href")).filter(href => href?.startsWith("/kategoriler/")))];
   if (!categoryLinks.length) fail(`No category links: ${localPath}`);
+  if (!html.includes('data-local-catalogue="true"')) fail(`Missing live catalogue guide: ${localPath}`);
+  const productLinks = [...new Set([...html.matchAll(/<a\b[^>]*>/gi)].map(m => getAttribute(m[0], "href")).filter(href => href?.startsWith("/urunler/")))];
+  if (!productLinks.length) fail(`Missing product links: ${localPath}`);
+  for (const href of productLinks) if (!routePaths.has(href)) fail(`Guide product missing from sitemap: ${href}`);
+  if (localPath.startsWith("/bursa-") && !html.includes("Bursa merkezde ayrı bir şubesi yoktur")) fail(`Missing Gemlik-only store disclosure: ${localPath}`);
+  if (!html.includes('href="/iletisim"')) fail(`Missing contact link: ${localPath}`);
   for (const href of categoryLinks) {
     if (legacyCategories.has(href)) fail(`Legacy internal category link: ${localPath} -> ${href}`);
     if (!routePaths.has(href)) fail(`Category link missing from sitemap: ${href}`);
