@@ -59,9 +59,9 @@ where media_id = 'e2000000-0000-4000-8000-000000000001' and context = 'category-
 select isnt((select revision::text from public.cms_image_crops
   where media_id = 'e2000000-0000-4000-8000-000000000001' and context = 'category-card' and viewport = 'mobile'),
   current_setting('qa.crop_revision'),'Valid save generates a fresh revision');
-select is((with stale as (update public.cms_image_crops set x = 0.2
+with stale as (update public.cms_image_crops set x = 0.2
   where media_id = 'e2000000-0000-4000-8000-000000000001' and context = 'category-card' and viewport = 'mobile'
-  and revision = current_setting('qa.crop_revision')::uuid returning 1) select count(*) from stale),
+  and revision = current_setting('qa.crop_revision')::uuid returning 1) select is((select count(*) from stale),
   0::bigint,'Stale revision changes no records');
 
 reset role;
@@ -82,16 +82,16 @@ select throws_ok($q$
   insert into public.cms_image_crops(media_id,context,viewport,source_path,source_width,source_height,frame_aspect,x,y,width,height)
   values ('e2000000-0000-4000-8000-000000000001','category-card','tablet','qa/crop-shared.cmsopt.webp',2000,1000,1,0.25,0,0.5,1)
 $q$,'42501',null,'Non-admin cannot insert crop');
-select is((with denied as (update public.cms_image_crops set x = 0.2 where media_id = 'e2000000-0000-4000-8000-000000000001' returning 1)
-  select count(*) from denied),0::bigint,'Non-admin cannot update');
-select is((with denied as (delete from public.cms_image_crops where media_id = 'e2000000-0000-4000-8000-000000000001' returning 1)
-  select count(*) from denied),0::bigint,'Non-admin cannot delete');
+with denied as (update public.cms_image_crops set x = 0.2 where media_id = 'e2000000-0000-4000-8000-000000000001' returning 1)
+  select is((select count(*) from denied),0::bigint,'Non-admin cannot update');
+with denied as (delete from public.cms_image_crops where media_id = 'e2000000-0000-4000-8000-000000000001' returning 1)
+  select is((select count(*) from denied),0::bigint,'Non-admin cannot delete');
 
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'e1000000-0000-4000-8000-000000000001';
-select is((with removed as (delete from public.cms_image_crops where media_id = 'e2000000-0000-4000-8000-000000000001'
-  and context = 'category-card' and viewport = 'mobile' returning 1) select count(*) from removed),1::bigint,'Admin can reset a single crop');
+with removed as (delete from public.cms_image_crops where media_id = 'e2000000-0000-4000-8000-000000000001'
+  and context = 'category-card' and viewport = 'mobile' returning 1) select is((select count(*) from removed),1::bigint,'Admin can reset a single crop');
 select is((select storage_path from public.media_assets where id = 'e2000000-0000-4000-8000-000000000001'),
   'qa/crop-shared.cmsopt.webp','Reset retains immutable source');
 update public.media_assets set storage_path = 'qa/crop-replacement.cmsopt.webp'
