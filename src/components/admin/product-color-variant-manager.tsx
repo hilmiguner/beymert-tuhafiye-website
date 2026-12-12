@@ -8,6 +8,7 @@ import type {
   AdminSeriesOption,
 } from "@/components/admin/product-color-selector";
 import type { ProductMediaItem } from "@/components/admin/product-media-manager";
+import { ExistingImageCropButton } from "@/components/admin/cms-crop-dialog";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/types/database";
 
@@ -48,10 +49,8 @@ function VariantPhotoChecklist({
       </legend>
       <div className="mt-2 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
         {mediaItems.map((media) => (
-          <label
-            key={media.mediaId}
-            className="flex cursor-pointer flex-col gap-2 rounded-control border border-border bg-white p-2 text-xs"
-          >
+          <div key={media.mediaId} className="flex flex-col gap-2 rounded-control border border-border bg-white p-2 text-xs">
+          <label className="flex cursor-pointer flex-col gap-2">
             <div className="flex items-center justify-between gap-1">
               <input
                 type="checkbox"
@@ -69,6 +68,8 @@ function VariantPhotoChecklist({
             />
             <span className="line-clamp-2 font-semibold">{media.label}</span>
           </label>
+          <ExistingImageCropButton mediaId={media.mediaId} storagePath={media.storagePath} family="product" />
+          </div>
         ))}
       </div>
     </fieldset>
