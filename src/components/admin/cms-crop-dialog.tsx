@@ -5,8 +5,9 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ImageCropEditor } from "@/components/admin/image-crop-editor";
 import { cropProfiles, cropProfileKey, optimizedMasterSize, type CropFamily, type CropDraft } from "@/lib/cms-crop-profiles";
-import { cropForSource, readImageCrop, resetImageCrop, saveImageCrop, type CropSource, type ImageCropRow } from "@/lib/cms-image-crops";
+import { cropForSource, readImageCropContext, resetImageCrop, saveImageCrop, cropViewports, type CropViewport, type CropSource, type ImageCropRow } from "@/lib/cms-image-crops";
 import { normalizeCrop, type CropRect } from "@/lib/image-crop-geometry";
+import { selectPublicCrop, type PublicImageCrop } from "@/lib/public-image-crop-layout";
 import { createClient } from "@/lib/supabase/client";
 
 type Existing = { mediaId: string; storagePath: string };
@@ -32,6 +33,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
   const [preferredViewport] = useState(() => typeof window === "undefined" ? "desktop" : window.innerWidth >= 1024 ? "desktop" : window.innerWidth >= 640 ? "tablet" : "mobile");
   const [rect, setRect] = useState<CropRect | null>(null);
   const [saved, setSaved] = useState<ImageCropRow | null>(null);
+  const [inherited, setInherited] = useState(false);
   const [readKey, setReadKey] = useState("");
   const [drafts, setDrafts] = useState<CropDraft[]>([]);
   const existing = "existing" in input ? input.existing : null;
@@ -102,13 +104,32 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
     if (!existing || !loaded || !profile) return;
     let cancelled = false;
     const currentKey = cropProfileKey(profile);
-    void readImageCrop(supabase, { mediaId: existing.mediaId, context: profile.context, viewport: profile.viewport })
-      .then((row) => {
+    void readImageCropContext(supabase, { mediaId: existing.mediaId, context: profile.context })
+      .then((rows) => {
         if (cancelled) return;
-        const selection = cropForSource(row, { mediaId: existing.mediaId, context: profile.context, viewport: profile.viewport },
-          { path: existing.storagePath, width: loaded.width, height: loaded.height });
-        setSaved(row);
-        setRect(selection?.rect ?? null);
+        const exact = rows.find((row) => row.viewport === profile.viewport) ?? null;
+        const source = { path: existing.storagePath, width: loaded.width, height: loaded.height };
+        const candidates: PublicImageCrop[] = [];
+        for (const row of rows) {
+          const viewport = row.viewport as CropViewport;
+          if (!cropViewports.includes(viewport)) continue;
+          const selection = cropForSource(row, { mediaId: existing.mediaId, context: profile.context, viewport }, source);
+          if (selection) candidates.push({ context: profile.context, viewport, sourceWidth: loaded.width, sourceHeight: loaded.height, rect: selection.rect });
+        }
+        const chosen = profile.viewport === "default"
+          ? candidates.find((crop) => crop.viewport === "default")
+          : selectPublicCrop(candidates, profile.context, profile.viewport);
+        let preview: CropRect | null = null;
+        if (chosen) {
+          const r = chosen.rect;
+          const ratio = profile.aspect * loaded.height / loaded.width;
+          const width = Math.min(r.width, r.height * ratio);
+          const height = width / ratio;
+          preview = { x: r.x + (r.width - width) / 2, y: r.y + (r.height - height) / 2, width, height };
+        }
+        setSaved(exact);
+        setInherited(Boolean(chosen && chosen.viewport !== profile.viewport));
+        setRect(preview);
         setReadKey(currentKey);
       })
       .catch((e) => { if (!cancelled) setError(errorMessage(e)); });
@@ -121,6 +142,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
     setError("");
     setReadKey("");
     setSaved(null);
+    setInherited(false);
     setRect(drafts.find((draft) => cropProfileKey(draft.profile) === next)?.selection.rect ?? null);
   }
 
@@ -159,7 +181,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
     <dialog ref={dialogRef} aria-labelledby="cms-crop-title" className="m-auto max-h-[92dvh] w-[min(94vw,48rem)] max-w-none overflow-auto rounded-card border border-border bg-white p-5 text-foreground shadow-lift backdrop:bg-black/65 sm:p-7"
       onCancel={(event) => { event.preventDefault(); if (!locked.current) onDone(null); }}>
       <h2 id="cms-crop-title" className="text-xl font-extrabold">Görseli kırp</h2>
-      <p className="mt-2 text-sm text-muted">Kaynak fotoğraf korunur. Kullanım alanını seçin; oran kilitlidir.</p>
+      <p className="mt-2 text-sm text-muted">Kaynak fotoğraf korunur. Kullanım alanını seçin; oran kilitlidir. Ekran ölçüsü değişirse seçimin içinden merkez odaklı uyarlama yapılır. Diğer ekran profilleri varsa kaldırılan seçimin yerine kullanılabilir.</p>
       {error ? <p role="alert" className="mt-3 rounded-control bg-red-50 p-3 text-sm font-semibold text-red-800">{error}</p> : null}
       {!loaded ? <p className="mt-4 text-sm text-muted">{error ? "Görsel açılamadı." : "Görsel hazırlanıyor…"}</p> : null}
       {loaded && frame && profile ? (
@@ -169,6 +191,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
               {profiles.map((option) => <option key={cropProfileKey(option)} value={cropProfileKey(option)}>{option.label}</option>)}
             </select>
           </label>
+          {inherited && !waiting ? <p className="text-xs text-muted">Bu ekran için ayrı kayıt yok; diğer ekranın kırpması referans olarak gösteriliyor. Kaydederseniz bu ekran için ayrı seçim oluşturulur.</p> : null}
           {waiting ? <p className="text-sm text-muted">Kayıtlı kırpma okunuyor…</p> : (
             <ImageCropEditor key={key} source={loaded.url} frame={frame} value={rect} onChange={setRect} ratioLabel={profile.aspect.toFixed(3) + ":1"} disabled={busy} />
           )}
@@ -184,7 +207,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
       <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-4">
         {existing ? <>
           <button type="button" disabled={!frame || waiting || busy} onClick={() => void persist()} className="min-h-11 rounded-control bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-40">Kırpmayı Kaydet</button>
-          <button type="button" disabled={!saved || waiting || busy} onClick={() => void persist(true)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold disabled:opacity-40">Kayıtlı Kırpmayı Kaldır</button>
+          <button type="button" disabled={!saved || waiting || busy} onClick={() => void persist(true)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold disabled:opacity-40">Bu Ekranın Kırpmasını Kaldır</button>
         </> : <button type="button" disabled={!loaded} onClick={() => { if (profile && frame) onDone([...drafts.filter((draft) => cropProfileKey(draft.profile) !== key), { profile, selection: { frame, rect: normalizeCrop(frame, rect) } }]); }} className="min-h-11 rounded-control bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-40">Kırpmayı Onayla</button>}
         {file && loaded ? <button type="button" onClick={() => onDone(drafts)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold">{drafts.length ? "Yalnız Eklenen Alanlarla Devam Et" : "Kırpmadan Devam Et"}</button> : null}
         <button type="button" disabled={busy} onClick={() => onDone(null)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold">İptal</button>
