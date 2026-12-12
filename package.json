@@ -15,7 +15,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm build",
     "qa:smoke": "node scripts/smoke-test.mjs",
     "qa:env": "node scripts/check-production-env.mjs",
-    "qa:images": "node --test scripts/test-cms-image-paths.mjs scripts/test-image-crop-geometry.mjs scripts/test-cms-image-crops.mjs",
+    "qa:images": "node --test scripts/test-cms-image-paths.mjs scripts/test-image-crop-geometry.mjs scripts/test-cms-image-crops.mjs scripts/test-cms-crop-integration.mjs",
     "qa:catalog": "node --test scripts/test-product-catalog-payload.mjs",
     "qa:hero": "node --test scripts/test-home-hero.mjs",
     "qa:seo": "node --test scripts/test-category-seo.mjs scripts/test-product-seo.mjs scripts/test-local-guide.mjs scripts/test-business-structured-data.mjs scripts/test-smoke-route-count.mjs",
