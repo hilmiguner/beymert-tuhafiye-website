@@ -132,7 +132,7 @@ export const getPublicConcepts = cache(
         return fallbackConcepts;
       }
 
-      const cropIndex = await loadPublicCropIndex(supabase, (mediaRows ?? []).filter((row) => row.media_assets).map((row) => row.media_id));
+      const cropIndex = await loadPublicCropIndex();
 
       const mediaByConcept = new Map<
         string,
