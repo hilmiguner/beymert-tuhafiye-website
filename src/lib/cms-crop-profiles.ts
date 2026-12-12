@@ -1,7 +1,8 @@
-import type { CropContext, CropViewport } from "@/lib/cms-image-crops";
+import type { CropContext, CropViewport, CropSelection } from "@/lib/cms-image-crops";
 
 export type CropFamily = "product" | "category" | "concept" | "gallery";
 export type CropProfile = { context: CropContext; viewport: CropViewport; aspect: number; label: string };
+export type CropDraft = { profile: CropProfile; selection: CropSelection };
 
 // Reference previews reproduce the existing responsive layout at representative
 // viewport widths. The public renderer must adapt to actual measured frame size.
