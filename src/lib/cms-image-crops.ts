@@ -86,6 +86,15 @@ export async function readImageCrop(client: Client, key: CropKey): Promise<Image
   return data;
 }
 
+/** Read all device profiles for an existing display context, including stale rows
+ * for revision-guarded replacement. Admin RLS still controls the read. */
+export async function readImageCropContext(client: Client, key: Pick<CropKey, "mediaId" | "context">): Promise<ImageCropRow[]> {
+  const { data, error } = await client.from("cms_image_crops").select("*")
+    .eq("media_id", key.mediaId).eq("context", key.context);
+  if (error) throw error;
+  return data ?? [];
+}
+
 /** CAS: insert if absent; otherwise update only the revision the operator actually opened. */
 export async function saveImageCrop(client: Client, key: CropKey, source: CropSource,
   selection: CropSelection, expectedRevision: string | null): Promise<ImageCropRow> {
