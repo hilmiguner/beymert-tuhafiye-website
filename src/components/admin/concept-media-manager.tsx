@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { removeCmsPhoto, uploadCmsPhoto } from "@/lib/cms-image-upload";
+import { ExistingImageCropButton, useNewImageCrop } from "@/components/admin/cms-crop-dialog";
+import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 
 export type ConceptMediaItem = {
   mediaId: string;
@@ -40,17 +43,19 @@ export function ConceptMediaManager({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const supabase = useMemo(() => createClient(), []);
+  const crop = useNewImageCrop("concept");
+  const uploadLock = useRef(false);
 
   function publicUrl(path: string) {
     return supabase.storage.from("cms-media").getPublicUrl(path).data.publicUrl;
   }
 
   async function uploadFiles(files: FileList | null) {
-    if (!files?.length) return;
+    if (!files?.length || uploadLock.current || busy) return;
 
     const selected = Array.from(files);
     const invalid = selected.find(
-      (file) => !allowedTypes.has(file.type) || file.size > maxFileSize,
+      (file) => !allowedTypes.has(file.type) || file.size === 0 || file.size > maxFileSize,
     );
 
     if (invalid) {
@@ -60,10 +65,18 @@ export function ConceptMediaManager({
       return;
     }
 
+    uploadLock.current = true;
     setBusy(true);
     setMessage(null);
 
     try {
+      const pendingCrops: CropDraft[][] = [];
+      for (const file of selected) {
+        const drafts = await crop.choose(file);
+        if (drafts === null) { setMessage("Yükleme iptal edildi. Hiçbir fotoğraf yüklenmedi."); return; }
+        pendingCrops.push(drafts);
+      }
+      await verifyNewCropSchema(supabase, pendingCrops.flat());
       const {
         data: { user },
         error: userError,
@@ -103,6 +116,8 @@ export function ConceptMediaManager({
           await removeCmsPhoto(supabase, path);
           throw assetError ?? new Error("Medya kaydı oluşturulamadı.");
         }
+
+        await saveNewImageCrops(supabase, asset.id, upload, pendingCrops[index]);
 
         const { error: relationError } = await supabase
           .from("concept_media")
@@ -157,6 +172,7 @@ export function ConceptMediaManager({
       );
     } finally {
       if (inputRef.current) inputRef.current.value = "";
+      uploadLock.current = false;
       setBusy(false);
     }
   }
@@ -284,6 +300,7 @@ export function ConceptMediaManager({
 
   return (
     <div>
+      {crop.dialog}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-xl font-extrabold">Konsept fotoğrafları</h2>
@@ -341,6 +358,7 @@ export function ConceptMediaManager({
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
+                  <ExistingImageCropButton mediaId={item.mediaId} storagePath={item.storagePath} family="concept" disabled={busy} />
                   <button
                     type="button"
                     disabled={busy || index === 0}
