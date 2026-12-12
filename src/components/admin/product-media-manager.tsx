@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { removeCmsPhoto, uploadCmsPhoto } from "@/lib/cms-image-upload";
+import { ExistingImageCropButton, useNewImageCrop } from "@/components/admin/cms-crop-dialog";
+import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 
 export type ProductMediaItem = {
   mediaId: string;
@@ -41,6 +44,8 @@ export function ProductMediaManager({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const supabase = useMemo(() => createClient(), []);
+  const crop = useNewImageCrop("product");
+  const uploadLock = useRef(false);
 
 
   function publicUrl(path: string) {
@@ -48,11 +53,11 @@ export function ProductMediaManager({
   }
 
   async function uploadFiles(files: FileList | null) {
-    if (!files?.length) return;
+    if (!files?.length || uploadLock.current || busy) return;
 
     const selected = Array.from(files);
     const invalid = selected.find(
-      (file) => !allowedTypes.has(file.type) || file.size > maxFileSize,
+      (file) => !allowedTypes.has(file.type) || file.size === 0 || file.size > maxFileSize,
     );
 
     if (invalid) {
@@ -62,10 +67,18 @@ export function ProductMediaManager({
       return;
     }
 
+    uploadLock.current = true;
     setBusy(true);
     setMessage(null);
 
     try {
+      const pendingCrops: CropDraft[][] = [];
+      for (const file of selected) {
+        const drafts = await crop.choose(file);
+        if (drafts === null) { setMessage("Yükleme iptal edildi. Hiçbir fotoğraf yüklenmedi."); return; }
+        pendingCrops.push(drafts);
+      }
+      await verifyNewCropSchema(supabase, pendingCrops.flat());
       const {
         data: { user },
         error: userError,
@@ -104,6 +117,8 @@ export function ProductMediaManager({
           await removeCmsPhoto(supabase, path);
           throw assetError ?? new Error("Medya kaydı oluşturulamadı.");
         }
+
+        await saveNewImageCrops(supabase, asset.id, upload, pendingCrops[index]);
 
         const { error: relationError } = await supabase
           .from("product_media")
@@ -150,6 +165,7 @@ export function ProductMediaManager({
       );
     } finally {
       if (inputRef.current) inputRef.current.value = "";
+      uploadLock.current = false;
       setBusy(false);
     }
   }
@@ -304,6 +320,7 @@ export function ProductMediaManager({
 
   return (
     <div>
+      {crop.dialog}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-xl font-extrabold">Ürün fotoğrafları</h2>
@@ -381,6 +398,7 @@ export function ProductMediaManager({
                 </label>
 
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <ExistingImageCropButton mediaId={item.mediaId} storagePath={item.storagePath} family="product" disabled={busy} />
                   <button
                     type="button"
                     disabled={busy}
