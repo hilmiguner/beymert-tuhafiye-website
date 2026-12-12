@@ -5,6 +5,7 @@ import { getCategoryDescendantSlugs } from "@/lib/category-hierarchy";
 import { getPublicCategories } from "@/lib/public-categories";
 import { improveProductImageAlts } from "@/lib/product-seo";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { loadPublicCropIndex, publicCropsFor } from "@/lib/public-image-crops";
 import type {
   Product,
   ProductArtworkKind,
@@ -153,6 +154,8 @@ export const getPublicProducts = cache(
       if (productError || !rows) {
         return fallbackProducts;
       }
+
+      const cropIndex = await loadPublicCropIndex(supabase, (mediaRows ?? []).filter((row) => row.media_assets).map((row) => row.media_id));
 
       const mediaByProduct = new Map<
         string,
@@ -348,6 +351,7 @@ export const getPublicProducts = cache(
             alt: item.altText,
             width: item.width ?? 1600,
             height: item.height ?? 1200,
+            crops: publicCropsFor(cropIndex, item.mediaId, item.storagePath, item.width, item.height, "product"),
           }));
         const media = improveProductImageAlts(rawMedia, row);
         const mediaById = new Map(
