@@ -2,6 +2,8 @@
 
 import type { createClient } from "@/lib/supabase/client";
 import { uploadCmsPhoto } from "@/lib/cms-image-upload";
+import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 
 type Client = ReturnType<typeof createClient>;
 
@@ -36,11 +38,13 @@ export async function uploadCategoryCover(
   expectedCoverId: string | null,
   file: File,
   altText: string,
+  drafts: readonly CropDraft[] = [],
 ) {
   validateCategoryCover(file);
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("Oturum doğrulanamadı.");
 
+  await verifyNewCropSchema(supabase, drafts);
   const uploaded = await uploadCmsPhoto(supabase, file, "categories/" + categoryId);
   // A fresh immutable path is never used for overwriting an existing image.
   // If metadata or linking fails, retain uploaded objects for safe reconciliation.
@@ -55,5 +59,6 @@ export async function uploadCategoryCover(
   }).select("id").single();
 
   if (error || !media) throw new Error("Görsel kaydı doğrulanamadı. Mevcut kapak korunur; sayfayı yenileyip kontrol edin.");
+  await saveNewImageCrops(supabase, media.id, uploaded, drafts);
   await setCategoryCover(supabase, categoryId, expectedCoverId, media.id);
 }
