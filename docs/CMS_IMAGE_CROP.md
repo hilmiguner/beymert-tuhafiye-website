@@ -1,6 +1,6 @@
 # CMS image crop — integration milestone
 
-Status: draft foundation and persistence contract, not a release candidate. Shared geometry/editor, typed persistence and schema draft exist; local database acceptance, upload/edit wiring and public rendering are pending.
+Status: draft stages 1–3, not a release candidate. Shared geometry/editor, typed persistence, schema draft and CMS integration exist; local database acceptance, public rendering and browser QA are pending.
 
 ## Owner requirements
 
@@ -51,3 +51,14 @@ Schema migration, public read policies, admin-only updates, typed data adapters,
 ### Migration promotion gate
 
 On an isolated local clone with Docker and Supabase CLI, inspect CLI help/version, then run `supabase migration new cms_image_crops` to generate the timestamped file; copy the exact draft SQL into that new file. Inspect the generated diff. Run the local migration chain and `supabase test db` on an isolated disposable database, then check local advisors and regenerate types against the verified schema. Do not run db push, db reset against a linked database, or use production credentials. Commit the generated migration and test evidence to PR #61 before the final Quality Gate. Schema application to production requires separate explicit authorization; existing public code remains compatible before and after an empty table is added.
+
+
+## Stage 3 — CMS integration (12 Dec 2026)
+
+- `cms-crop-dialog.tsx` provides a shared modal with source decode validation, locked context/viewport selection, keyboard/touch crop editor, preview, save, remove stored crop and cancel. Existing images are downloaded from their retained source without replacing or uploading it; object URLs are revoked. Existing edits are separate from upload or entity form saves.
+- Product and concept media managers open a crop dialog for each selected file; all decisions precede the first upload. Cancelling a file aborts the entire unstarted batch. Successful files are reflected incrementally if a later file fails. Existing media cards and color/series photo checklists expose the crop editor; variant IDs, checkboxes and associations stay unchanged.
+- Category cover and gallery file inputs open the dialog before form save; existing image crop buttons save metadata independently. Selected new image drafts are optional; the original WebP upload flow remains valid for unconfigured assets.
+- New crop records are inserted together after immutable master upload and media metadata creation, before linking the new asset. Schema availability is checked before uploading selected crops. Optimized dimensions are checked and normalized coordinates refit to the rounded master aspect. Crop insertion failure stops linking and does not delete an uncertain source. Unlinked uploads may require separately authorized reconciliation; multiple media uploads are not a cross-file transaction.
+- `cms-crop-profiles.ts` provides reference previews for 390/768/1440 px using existing layout constraints, plus fixed gallery tile aspect classification and square homepage preview. These reference ratios are NOT yet browser-measured parity guarantees: card widths vary across surfaces and breakpoints; stage 4 must verify measured frame sizing, preserve the existing geometry and implement the exact viewport rendering adaptation. No public rendering code modified in this stage.
+- Static readback checks against the actual branch passed 14/14 (all four upload surfaces, existing edit controls, preflight/cancel ordering, partial-batch UI state, metadata insert before link, category CAS and variant access). Added four runtime contract tests in `scripts/test-cms-crop-integration.mjs`, registered in qa:images; adapted category CAS test's mock imports. Runtime tests and full lint/typecheck/build/browser QA NOT RUN in this stage. No CI dispatch or production changes.
+- Stage 4 must connect public adapters and renderer, measure actual frame dimensions, check pixel parity/no stretching and preserve unmodified/lightbox behavior. Isolated SQL/pgTAP acceptance and generated migration remain mandatory gates. Do not merge or deploy a draft with only static checks.
