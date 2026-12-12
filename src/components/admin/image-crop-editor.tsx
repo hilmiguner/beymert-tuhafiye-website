@@ -63,10 +63,11 @@ export function ImageCropEditor({ source, frame, value, onChange, ratioLabel, di
   function keyMove(event: KeyboardEvent<HTMLDivElement>) {
     if (disabled || event.target !== event.currentTarget) return;
     const step = event.shiftKey ? 0.05 : 0.01;
-    const delta = {
+    const deltas: Record<string, CropPoint> = {
       ArrowLeft: { x: -step, y: 0 }, ArrowRight: { x: step, y: 0 },
       ArrowUp: { x: 0, y: -step }, ArrowDown: { x: 0, y: step },
-    }[event.key];
+    };
+    const delta = deltas[event.key];
     if (delta) {
       event.preventDefault();
       onChange(moveCrop(frame, rect, delta));
