@@ -1,6 +1,6 @@
 # CMS image crop — integration milestone
 
-Status: draft stages 1–3, not a release candidate. Shared geometry/editor, typed persistence, schema draft and CMS integration exist; local database acceptance, public rendering and browser QA are pending.
+Status: draft stages 1–4 implemented; stage 5 automated acceptance partially verified. Full repository lint/typecheck/build and isolated database migration/RLS acceptance remain release blockers.
 
 ## Owner requirements
 
@@ -62,3 +62,22 @@ On an isolated local clone with Docker and Supabase CLI, inspect CLI help/versio
 - `cms-crop-profiles.ts` provides reference previews for 390/768/1440 px using existing layout constraints, plus fixed gallery tile aspect classification and square homepage preview. These reference ratios are NOT yet browser-measured parity guarantees: card widths vary across surfaces and breakpoints; stage 4 must verify measured frame sizing, preserve the existing geometry and implement the exact viewport rendering adaptation. No public rendering code modified in this stage.
 - Static readback checks against the actual branch passed 14/14 (all four upload surfaces, existing edit controls, preflight/cancel ordering, partial-batch UI state, metadata insert before link, category CAS and variant access). Added four runtime contract tests in `scripts/test-cms-crop-integration.mjs`, registered in qa:images; adapted category CAS test's mock imports. Runtime tests and full lint/typecheck/build/browser QA NOT RUN in this stage. No CI dispatch or production changes.
 - Stage 4 must connect public adapters and renderer, measure actual frame dimensions, check pixel parity/no stretching and preserve unmodified/lightbox behavior. Isolated SQL/pgTAP acceptance and generated migration remain mandatory gates. Do not merge or deploy a draft with only static checks.
+
+
+## Stage 4 — public rendering
+
+- Published product, category, concept and gallery adapters attach source-validated crop metadata from a request-scoped, paginated anon/RLS-filtered index. A missing table or crop read failure retains the original catalogue and image behavior.
+- Context is explicit at public image call sites; expanded gallery/lightbox views retain their previous behavior. Absolute inner CSS layers use container width/height units to preserve the existing outer frame and the source aspect ratio. At differing actual frame ratios, the visible area is a centered subset of the saved selection. No layout classes on the outer frames were changed.
+- Responsive selection uses exact context/device, then default, then nearest device. Existing crop dialog reflects an inherited device crop and supports saving a separate override. Removing an override can reveal another device profile.
+- Cropped images request the existing 2000 px WebP master rather than creating a new derivative. This can increase transfer volume; no new Vercel image transformations are introduced.
+- The editor uses reference viewport profiles (390/768/1440 px), not browser-measured per-page ratios. Actual responsive frame dimensions vary across surfaces. Exact whole-selection preview parity is only guaranteed where the reference and actual aspect ratios match; otherwise the renderer may further trim within the selection. This is a remaining UX limitation, not proof of real application parity.
+
+## Stage 5 — automated acceptance and owner testing decision
+
+The owner waived manual pre-release CMS/device testing and post-release live acceptance testing. Normal CMS use by the owner’s family after release will provide end-user feedback. Automated checks, migration/RLS acceptance, and the single final Quality Gate remain required; production writes and merge still require separate approval.
+
+- Source candidate tested: `931f6a257420970e5eb02c9cfaa97cd1a267a58b`; base `80a5cbcfc627f55148bfc50a49da73109b42183a`.
+- Exact Git blob hashes verified for the six crop logic modules and four crop test scripts copied to the isolated Node 22.16 / TypeScript 5.8 environment. Geometry and persistence: 8/8 PASS. New-upload and public runtime tests: 7/7 PASS. Total 15 runtime tests. The two source-inspection test groups were evaluated against the exact candidate GitHub source separately (7/7 CMS groups and 9/9 public groups PASS); not a full `qa:images` run. A first isolated run attempted the source-inspection tests without the full source tree and failed with ENOENT; targeted runtime rerun passed.
+- Isolated Chromium CSS/layout fixtures: 96/96 frame geometry and 96/96 selected-pixel cases PASS, plus 18/18 mathematical frame cases. These are not full application/device tests.
+- Full clone unavailable (GitHub DNS blocked in execution environment); pnpm/dependencies and Docker/Supabase CLI/PostgreSQL unavailable. Full repository lint, typecheck, all image/catalogue/hero/SEO regression suites, production build, local-only smoke and 18 real pgTAP assertions are NOT RUN. No final CI started, no production database changes.
+- Next gate: on an isolated local checkout, generate the timestamped crop migration using Supabase CLI; verify historical migration ordering, run the local stack and pgTAP, regenerate/compare database types, run all repository automation without production credentials. Any historical filename normalization must be isolated to the disposable QA copy; never rewrite applied migration history. Do not link or reset production. Push only reviewed candidate changes to PR #61 with `[skip ci]`; then one final Quality Gate at the accepted HEAD. No manual/live QA required under the owner’s revised decision.
