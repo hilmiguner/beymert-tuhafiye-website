@@ -44,6 +44,10 @@ as $$
 declare
   asset public.media_assets%rowtype;
 begin
+  -- BEFORE triggers run before INSERT's RLS WITH CHECK; fail unauthorized callers explicitly.
+  if current_user = 'authenticated' and not (select private.is_cms_admin()) then
+    raise exception using errcode = '42501', message = 'CMS admin membership required';
+  end if;
   if tg_op = 'UPDATE' then
     if (new.media_id, new.context, new.viewport) is distinct from (old.media_id, old.context, old.viewport) then
       raise exception using errcode = '22023', message = 'Crop identity is immutable';
