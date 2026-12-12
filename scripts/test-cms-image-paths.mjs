@@ -126,7 +126,8 @@ test("category cover mapping supports CMS alt text, size, missing cover and dire
 test("category cover writes require expected cover and never delete existing assets", async () => {
   const source = readFileSync("src/lib/category-cover-upload.ts", "utf8");
   const js = ts.transpileModule(
-    source.replace('import { uploadCmsPhoto } from "@/lib/cms-image-upload";', 'const uploadCmsPhoto = async () => { throw Error("unexpected upload"); };'),
+    source.replace('import { uploadCmsPhoto } from "@/lib/cms-image-upload";', 'const uploadCmsPhoto = async () => { throw Error("unexpected upload"); };')
+      .replace('import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";', 'const saveNewImageCrops = async () => { throw Error("unexpected crop write"); }; const verifyNewCropSchema = async () => { throw Error("unexpected crop preflight"); };'),
     { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
   ).outputText;
   const { setCategoryCover, validateCategoryCover, uploadCategoryCover } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
