@@ -15,9 +15,11 @@ const aspectClasses = {
 export function GalleryArtwork({
   item,
   fill = false,
+  featured = false,
 }: {
   item: GalleryItem;
   fill?: boolean;
+  featured?: boolean;
 }) {
   const frameClass = fill
     ? "relative h-full w-full overflow-hidden bg-surface-muted"
@@ -28,6 +30,7 @@ export function GalleryArtwork({
       <div className={frameClass}>
         <ContentImageView
           image={item.image}
+          cropContext={fill ? undefined : featured ? "gallery-featured" : "gallery-tile"}
           sizes={
             fill
               ? "100vw"

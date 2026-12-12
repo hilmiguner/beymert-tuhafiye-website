@@ -3,6 +3,7 @@ import { cache } from "react";
 import { categories as fallbackCategories } from "@/data/categories";
 import { sortPublicCategoriesByHierarchy } from "@/lib/category-hierarchy";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { loadPublicCropIndex, publicCropsFor } from "@/lib/public-image-crops";
 import type { Category, CategoryMotif } from "@/types/category";
 import { categoryCoverImage } from "@/lib/category-cover-image";
 import type { Tables } from "@/types/database";
@@ -117,6 +118,7 @@ export const getPublicCategories = cache(
         return fallbackCategories;
       }
 
+      const cropIndex = await loadPublicCropIndex();
       const rowsById = new Map(data.map((row) => [row.id, row]));
       const metadata = new Map<
         string,
@@ -180,7 +182,12 @@ export const getPublicCategories = cache(
           : [];
       });
 
-      return sortPublicCategoriesByHierarchy(categories);
+      return sortPublicCategoriesByHierarchy(categories.map((category) => {
+        const source = data.find((row) => row.slug === category.slug)?.media_assets;
+        if (!source || !category.coverImage) return category;
+        const crops = publicCropsFor(cropIndex, source.id, source.storage_path, source.width, source.height, "category");
+        return crops ? { ...category, coverImage: { ...category.coverImage, crops } } : category;
+      }));
     } catch {
       return fallbackCategories;
     }

@@ -39,7 +39,7 @@ export async function GalleryPreviewSection() {
             >
               <div className="overflow-hidden">
                 <div className="transition-transform duration-[var(--bt-duration-slow)] ease-[var(--bt-ease-emphasized)] group-hover:scale-[1.02]">
-                  <GalleryArtwork item={{ ...item, aspect: "square" }} />
+                  <GalleryArtwork item={{ ...item, aspect: "square" }} featured />
                 </div>
               </div>
               <div className="border-t border-border p-4">

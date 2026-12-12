@@ -43,6 +43,7 @@ export function ProductMedia({
     >
       <ContentImageView
         image={image}
+        cropContext={fill ? undefined : "product-card"}
         priority={priority}
         fit={fit}
         sizes={

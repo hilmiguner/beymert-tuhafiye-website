@@ -98,7 +98,7 @@ export default async function ConceptPage({ params }: ConceptPageProps) {
             </div>
 
             <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-surface shadow-lift">
-              <ConceptMedia concept={concept} />
+              <ConceptMedia concept={concept} cropContext="concept-hero" />
             </div>
           </div>
         </Container>

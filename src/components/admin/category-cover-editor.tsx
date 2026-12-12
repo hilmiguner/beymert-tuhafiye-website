@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { setCategoryCover, uploadCategoryCover, validateCategoryCover } from "@/lib/category-cover-upload";
 import { createClient } from "@/lib/supabase/client";
+import { ExistingImageCropButton, useNewImageCrop } from "@/components/admin/cms-crop-dialog";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 
 type Cover = { id: string; storage_path: string; alt_text: string };
 
@@ -22,6 +24,10 @@ export function CategoryCoverEditor({
   const fileInput = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string | null>(null);
   const pendingRef = useRef(false);
+  const choosingRef = useRef(false);
+  const crop = useNewImageCrop("category");
+  const [drafts, setDrafts] = useState<CropDraft[]>([]);
+  const [choosing, setChoosing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [alt, setAlt] = useState(cover?.alt_text ?? "");
@@ -38,6 +44,7 @@ export function CategoryCoverEditor({
     previewRef.current = null;
     setPreview(null);
     setFile(null);
+    setDrafts([]);
     setMessage("");
     setFailed(false);
     if (!next) return;
@@ -54,8 +61,30 @@ export function CategoryCoverEditor({
     }
   }
 
+  async function chooseWithCrop(next?: File) {
+    if (choosingRef.current || pendingRef.current) return;
+    choose();
+    if (!next) return;
+    choosingRef.current = true;
+    setChoosing(true);
+    try {
+      validateCategoryCover(next);
+      const result = await crop.choose(next);
+      if (result === null) { if (fileInput.current) fileInput.current.value = ""; return; }
+      choose(next);
+      setDrafts(result);
+    } catch (error) {
+      setFailed(true);
+      setMessage(error instanceof Error ? error.message : "Görsel seçilemedi.");
+      if (fileInput.current) fileInput.current.value = "";
+    } finally {
+      choosingRef.current = false;
+      setChoosing(false);
+    }
+  }
+
   async function save(remove = false) {
-    if (pendingRef.current || (!remove && !file)) return;
+    if (pendingRef.current || choosingRef.current || (!remove && !file)) return;
     pendingRef.current = true;
     setBusy(true);
     setMessage("");
@@ -64,7 +93,7 @@ export function CategoryCoverEditor({
       if (remove) {
         await setCategoryCover(supabase, categoryId, cover?.id ?? null, null);
       } else if (file) {
-        await uploadCategoryCover(supabase, categoryId, cover?.id ?? null, file, alt.trim() || categoryName + " kategori görseli");
+        await uploadCategoryCover(supabase, categoryId, cover?.id ?? null, file, alt.trim() || categoryName + " kategori görseli", drafts);
       }
       // Keep the form disabled until the refreshed server props remount this editor.
       router.refresh();
@@ -85,6 +114,7 @@ export function CategoryCoverEditor({
 
   return (
     <section className="rounded-[2rem] border border-border bg-white p-6 shadow-soft sm:p-8">
+      {crop.dialog}
       <h2 className="text-xl font-extrabold">Kategori kapak görseli</h2>
       <p className="mt-2 text-sm leading-6 text-muted">
         Ana kategori kartı ve kategori detay sayfasında kullanılır. Kapak yoksa mevcut çizim gösterilir.
@@ -105,8 +135,8 @@ export function CategoryCoverEditor({
               ref={fileInput}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
-              disabled={busy}
-              onChange={(event) => choose(event.target.files?.[0])}
+              disabled={busy || choosing}
+              onChange={(event) => void chooseWithCrop(event.target.files?.[0])}
               className="mt-2 block w-full text-sm"
             />
           </label>
@@ -116,23 +146,24 @@ export function CategoryCoverEditor({
             <input
               value={alt}
               onChange={(event) => setAlt(event.target.value)}
-              disabled={busy || !file}
+              disabled={busy || choosing || !file}
               maxLength={250}
               placeholder={categoryName + " kategori görseli"}
               className="mt-2 min-h-11 w-full rounded-control border border-border px-3 font-normal disabled:bg-surface-muted"
             />
           </label>
           <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={busy || !file} onClick={() => void save()} className="min-h-11 rounded-control bg-primary px-4 font-extrabold text-white hover:bg-primary-hover disabled:opacity-50">
+            <button type="button" disabled={busy || choosing || !file} onClick={() => void save()} className="min-h-11 rounded-control bg-primary px-4 font-extrabold text-white hover:bg-primary-hover disabled:opacity-50">
               {busy ? "İşleniyor…" : "Görseli Kaydet"}
             </button>
+            {cover ? <ExistingImageCropButton mediaId={cover.id} storagePath={cover.storage_path} family="category" disabled={busy || choosing || Boolean(file)} /> : null}
             {cover ? (
-              <button type="button" disabled={busy} onClick={() => void save(true)} className="min-h-11 rounded-control border border-border px-4 font-extrabold disabled:opacity-50">
+              <button type="button" disabled={busy || choosing} onClick={() => void save(true)} className="min-h-11 rounded-control border border-border px-4 font-extrabold disabled:opacity-50">
                 Kapağı Kaldır
               </button>
             ) : null}
             {file ? (
-              <button type="button" disabled={busy} onClick={() => { choose(); if (fileInput.current) fileInput.current.value = ""; }} className="min-h-11 rounded-control border border-border px-4 font-extrabold disabled:opacity-50">
+              <button type="button" disabled={busy || choosing} onClick={() => { choose(); if (fileInput.current) fileInput.current.value = ""; }} className="min-h-11 rounded-control border border-border px-4 font-extrabold disabled:opacity-50">
                 Seçimi İptal Et
               </button>
             ) : null}

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { concepts as fallbackConcepts } from "@/data/concepts";
 import { getPublicProducts } from "@/lib/public-products";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { loadPublicCropIndex, publicCropsFor } from "@/lib/public-image-crops";
 import type {
   Concept,
   ConceptGalleryScene,
@@ -121,7 +122,7 @@ export const getPublicConcepts = cache(
         supabase
           .from("concept_media")
           .select(
-            "concept_id, sort_order, is_cover, media_assets(storage_path, alt_text, width, height)",
+            "concept_id, media_id, sort_order, is_cover, media_assets(storage_path, alt_text, width, height)",
           )
           .order("sort_order", { ascending: true }),
         getPublicProducts(),
@@ -131,9 +132,12 @@ export const getPublicConcepts = cache(
         return fallbackConcepts;
       }
 
+      const cropIndex = await loadPublicCropIndex();
+
       const mediaByConcept = new Map<
         string,
         Array<{
+          mediaId: string;
           sortOrder: number;
           isCover: boolean;
           storagePath: string;
@@ -148,6 +152,7 @@ export const getPublicConcepts = cache(
           if (!relation.media_assets) continue;
           const current = mediaByConcept.get(relation.concept_id) ?? [];
           current.push({
+            mediaId: relation.media_id,
             sortOrder: relation.sort_order,
             isCover: relation.is_cover,
             storagePath: relation.media_assets.storage_path,
@@ -178,12 +183,14 @@ export const getPublicConcepts = cache(
               a.sortOrder - b.sortOrder,
           )
           .map((item) => ({
+            mediaId: item.mediaId,
             src: supabase.storage
               .from("cms-media")
               .getPublicUrl(item.storagePath).data.publicUrl,
             alt: item.altText,
             width: item.width ?? 1600,
             height: item.height ?? 1200,
+            crops: publicCropsFor(cropIndex, item.mediaId, item.storagePath, item.width, item.height, "concept"),
           }));
 
         const relatedCategorySlugs = Array.from(

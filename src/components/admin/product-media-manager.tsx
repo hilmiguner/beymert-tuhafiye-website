@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { removeCmsPhoto, uploadCmsPhoto } from "@/lib/cms-image-upload";
+import { ExistingImageCropButton, useNewImageCrop } from "@/components/admin/cms-crop-dialog";
+import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 
 export type ProductMediaItem = {
   mediaId: string;
@@ -41,6 +44,8 @@ export function ProductMediaManager({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const supabase = useMemo(() => createClient(), []);
+  const crop = useNewImageCrop("product");
+  const uploadLock = useRef(false);
 
 
   function publicUrl(path: string) {
@@ -48,24 +53,33 @@ export function ProductMediaManager({
   }
 
   async function uploadFiles(files: FileList | null) {
-    if (!files?.length) return;
+    if (!files?.length || uploadLock.current || busy) return;
 
     const selected = Array.from(files);
     const invalid = selected.find(
-      (file) => !allowedTypes.has(file.type) || file.size > maxFileSize,
+      (file) => !allowedTypes.has(file.type) || file.size === 0 || file.size > maxFileSize,
     );
 
     if (invalid) {
       setMessage(
         "Yalnızca JPEG, PNG, WebP veya AVIF yükleyin. Her dosya en fazla 8 MB olabilir.",
       );
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
+    uploadLock.current = true;
     setBusy(true);
     setMessage(null);
 
     try {
+      const pendingCrops: CropDraft[][] = [];
+      for (const file of selected) {
+        const drafts = await crop.choose(file);
+        if (drafts === null) { setMessage("Yükleme iptal edildi. Hiçbir fotoğraf yüklenmedi."); return; }
+        pendingCrops.push(drafts);
+      }
+      await verifyNewCropSchema(supabase, pendingCrops.flat());
       const {
         data: { user },
         error: userError,
@@ -78,7 +92,7 @@ export function ProductMediaManager({
       let nextOrder =
         items.reduce((max, item) => Math.max(max, item.sortOrder), -1) + 1;
       let shouldSetCover = items.length === 0;
-      const uploadedItems: ProductMediaItem[] = [];
+
 
       for (const [index, file] of selected.entries()) {
         const upload = await uploadCmsPhoto(supabase, file, `products/${productId}`);
@@ -105,6 +119,8 @@ export function ProductMediaManager({
           throw assetError ?? new Error("Medya kaydı oluşturulamadı.");
         }
 
+        await saveNewImageCrops(supabase, asset.id, upload, pendingCrops[index]);
+
         const { error: relationError } = await supabase
           .from("product_media")
           .insert({
@@ -121,7 +137,7 @@ export function ProductMediaManager({
           throw relationError;
         }
 
-        uploadedItems.push({
+        const linkedItem = {
           mediaId: asset.id,
           storagePath: path,
           altText:
@@ -131,25 +147,23 @@ export function ProductMediaManager({
           caption: "",
           sortOrder: nextOrder,
           isCover: shouldSetCover,
-        });
+        };
+        setItems((current) => [...current, linkedItem].sort((a, b) => a.sortOrder - b.sortOrder));
 
         nextOrder += 1;
         shouldSetCover = false;
       }
 
-      setItems((current) =>
-        [...current, ...uploadedItems].sort(
-          (a, b) => a.sortOrder - b.sortOrder,
-        ),
-      );
       setMessage("Fotoğraflar yüklendi.");
       router.refresh();
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Fotoğraflar yüklenemedi.",
       );
+      router.refresh();
     } finally {
       if (inputRef.current) inputRef.current.value = "";
+      uploadLock.current = false;
       setBusy(false);
     }
   }
@@ -304,6 +318,7 @@ export function ProductMediaManager({
 
   return (
     <div>
+      {crop.dialog}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-xl font-extrabold">Ürün fotoğrafları</h2>
@@ -381,6 +396,7 @@ export function ProductMediaManager({
                 </label>
 
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <ExistingImageCropButton mediaId={item.mediaId} storagePath={item.storagePath} family="product" disabled={busy} />
                   <button
                     type="button"
                     disabled={busy}

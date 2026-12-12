@@ -95,6 +95,7 @@ export function ProductVariantHero({ product }: { product: Product }) {
           <div className="relative min-h-72 w-full overflow-hidden bg-surface-muted sm:min-h-96">
             <ContentImageView
               image={activeImage}
+              cropContext="product-hero"
               fit="contain"
               priority
               sizes="(max-width: 1023px) 100vw, 45vw"

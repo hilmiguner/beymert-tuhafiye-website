@@ -437,3 +437,53 @@ body:has(.bt-admin-root) > a[aria-label="WhatsApp üzerinden Beymert'e yaz"] {
 body:has(.bt-admin-root) {
   background: #f8f3f5;
 }
+
+
+/* CMS crop: absolute inner layers never participate in the outer frame's layout.
+   Without container units, the image falls back to its existing fit. */
+.bt-crop-frame,
+.bt-crop-source {
+  position: absolute;
+  inset: 0;
+}
+.bt-crop-frame {
+  overflow: hidden;
+}
+
+@supports (container-type: size) and (width: 1cqw) and (height: 1cqh) {
+  .bt-crop-frame {
+    container-type: size;
+    --bt-crop-width: var(--bt-crop-mobile-width);
+    --bt-crop-height: var(--bt-crop-mobile-height);
+    --bt-crop-x: var(--bt-crop-mobile-x);
+    --bt-crop-y: var(--bt-crop-mobile-y);
+  }
+  .bt-crop-source {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: var(--bt-crop-width);
+    height: var(--bt-crop-height);
+    transform: translate(var(--bt-crop-x), var(--bt-crop-y));
+  }
+  .bt-crop-source > img {
+    object-fit: cover;
+    object-position: center !important;
+  }
+  @media (min-width: 640px) {
+    .bt-crop-frame {
+      --bt-crop-width: var(--bt-crop-tablet-width);
+      --bt-crop-height: var(--bt-crop-tablet-height);
+      --bt-crop-x: var(--bt-crop-tablet-x);
+      --bt-crop-y: var(--bt-crop-tablet-y);
+    }
+  }
+  @media (min-width: 1024px) {
+    .bt-crop-frame {
+      --bt-crop-width: var(--bt-crop-desktop-width);
+      --bt-crop-height: var(--bt-crop-desktop-height);
+      --bt-crop-x: var(--bt-crop-desktop-x);
+      --bt-crop-y: var(--bt-crop-desktop-y);
+    }
+  }
+}

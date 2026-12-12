@@ -131,7 +131,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
 
             <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-surface shadow-lift">
-              <CategoryMedia category={category} sizes="(max-width: 1023px) 100vw, 45vw" />
+              <CategoryMedia category={category} cropContext="category-detail" sizes="(max-width: 1023px) 100vw, 45vw" />
             </div>
           </div>
         </Container>

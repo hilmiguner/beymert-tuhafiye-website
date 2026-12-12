@@ -1,3 +1,5 @@
+import type { PublicImageCrop } from "@/lib/public-image-crop-layout";
+
 export type ContentImage = {
   src: string;
   alt: string;
@@ -7,4 +9,5 @@ export type ContentImage = {
   height: number;
   blurDataURL?: string;
   objectPosition?: string;
+  crops?: readonly PublicImageCrop[];
 };

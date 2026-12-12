@@ -83,6 +83,7 @@ export function ProductGallery({
               >
                 <ContentImageView
                   image={image}
+                  cropContext={index === 0 ? "product-gallery-primary" : "product-gallery-secondary"}
                   fit="contain"
                   sizes={
                     index === 0

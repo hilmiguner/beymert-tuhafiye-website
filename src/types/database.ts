@@ -314,6 +314,59 @@ export type Database = {
           },
         ]
       }
+      cms_image_crops: {
+        Row: {
+          media_id: string
+          context: string
+          viewport: string
+          source_path: string
+          source_width: number
+          source_height: number
+          frame_aspect: number
+          x: number
+          y: number
+          width: number
+          height: number
+          revision: string
+        }
+        Insert: {
+          media_id: string
+          context: string
+          viewport: string
+          source_path: string
+          source_width: number
+          source_height: number
+          frame_aspect: number
+          x: number
+          y: number
+          width: number
+          height: number
+          revision?: string
+        }
+        Update: {
+          media_id?: string
+          context?: string
+          viewport?: string
+          source_path?: string
+          source_width?: number
+          source_height?: number
+          frame_aspect?: number
+          x?: number
+          y?: number
+          width?: number
+          height?: number
+          revision?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cms_image_crops_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       media_assets: {
         Row: {
           alt_text: string

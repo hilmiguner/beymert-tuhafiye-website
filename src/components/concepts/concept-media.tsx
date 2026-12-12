@@ -7,11 +7,13 @@ export function ConceptMedia({
   scene,
   fill = false,
   priority = false,
+  cropContext = scene ? "concept-gallery" : "concept-card",
 }: {
   concept: Concept;
   scene?: ConceptGalleryScene;
   fill?: boolean;
   priority?: boolean;
+  cropContext?: "concept-card" | "concept-hero" | "concept-gallery";
 }) {
   const image = scene?.image ?? concept.coverImage;
 
@@ -38,6 +40,7 @@ export function ConceptMedia({
     >
       <ContentImageView
         image={image}
+        cropContext={fill ? undefined : cropContext}
         priority={priority}
         sizes={
           fill

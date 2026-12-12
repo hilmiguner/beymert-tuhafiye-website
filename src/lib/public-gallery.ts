@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { galleryItems as fallbackGalleryItems } from "@/data/gallery";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { loadPublicCropIndex, publicCropsFor } from "@/lib/public-image-crops";
 import type { GalleryAspect, GalleryItem } from "@/types/gallery";
 
 function aspectFor(width: number | null, height: number | null): GalleryAspect {
@@ -29,7 +30,7 @@ export const getPublicGalleryItems = cache(
       const { data, error } = await supabase
         .from("gallery_items")
         .select(
-          "id, title, description, sort_order, created_at, media_assets(storage_path, alt_text, width, height), categories(slug, name), concepts(slug, name)",
+          "id, title, description, sort_order, created_at, media_assets(id, storage_path, alt_text, width, height), categories(slug, name), concepts(slug, name)",
         )
         .eq("status", "published")
         .order("sort_order", { ascending: true })
@@ -39,6 +40,7 @@ export const getPublicGalleryItems = cache(
         return fallbackGalleryItems;
       }
 
+      const cropIndex = await loadPublicCropIndex();
       return data
         .filter((row) => row.media_assets)
         .map((row) => {
@@ -50,12 +52,14 @@ export const getPublicGalleryItems = cache(
             title,
             description: row.description.trim(),
             image: {
+              mediaId: media.id,
               src: supabase.storage
                 .from("cms-media")
                 .getPublicUrl(media.storage_path).data.publicUrl,
               alt: media.alt_text || title,
               width: media.width ?? 1600,
               height: media.height ?? 1200,
+              crops: publicCropsFor(cropIndex, media.id, media.storage_path, media.width, media.height, "gallery"),
             },
             aspect: aspectFor(media.width, media.height),
             categorySlug: row.categories?.slug ?? undefined,

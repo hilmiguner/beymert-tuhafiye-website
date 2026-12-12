@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { removeCmsPhoto, uploadCmsPhoto } from "@/lib/cms-image-upload";
+import { ExistingImageCropButton, useNewImageCrop } from "@/components/admin/cms-crop-dialog";
+import { saveNewImageCrops, verifyNewCropSchema } from "@/lib/cms-new-image-crops";
+import type { CropDraft } from "@/lib/cms-crop-profiles";
 import type { Database, Tables } from "@/types/database";
 
 type GalleryItem = Tables<"gallery_items">;
@@ -46,6 +49,12 @@ export function GalleryEditor({
   const previewObjectUrlRef = useRef<string | null>(null);
   const supabase = useMemo(() => createClient(), []);
   const [busy, setBusy] = useState(false);
+  const crop = useNewImageCrop("gallery");
+  const choosingRef = useRef(false);
+  const submitLock = useRef(false);
+  const [choosing, setChoosing] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [drafts, setDrafts] = useState<CropDraft[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [statusValue, setStatusValue] = useState<ContentStatus>(
     item?.status ?? "draft",
@@ -76,6 +85,26 @@ export function GalleryEditor({
     previewObjectUrlRef.current = objectUrl;
     setLocalPreviewUrl(objectUrl);
     setMessage(null);
+  }
+
+  async function chooseWithCrop(file?: File) {
+    if (choosingRef.current || submitLock.current) return;
+    setSelectedPhoto(null);
+    setDrafts([]);
+    updateLocalPreview();
+    if (!file) return;
+    choosingRef.current = true;
+    setChoosing(true);
+    try {
+      const result = await crop.choose(file);
+      if (result === null) { if (fileRef.current) fileRef.current.value = ""; return; }
+      setSelectedPhoto(file);
+      setDrafts(result);
+      updateLocalPreview(file);
+    } finally {
+      choosingRef.current = false;
+      setChoosing(false);
+    }
   }
 
   function clearLocalPreview() {
@@ -144,6 +173,7 @@ export function GalleryEditor({
   }
 
   async function uploadMedia(file: File, altText: string, userId: string) {
+    await verifyNewCropSchema(supabase, drafts);
     const uploaded = await uploadCmsPhoto(supabase, file, "gallery");
     const path = uploaded.storagePath;
 
@@ -165,6 +195,7 @@ export function GalleryEditor({
       throw assetError ?? new Error("Medya kaydı oluşturulamadı.");
     }
 
+    await saveNewImageCrops(supabase, asset.id, uploaded, drafts);
     return {
       id: asset.id,
       storagePath: path,
@@ -172,6 +203,8 @@ export function GalleryEditor({
   }
 
   async function onSubmit(formData: FormData) {
+    if (choosingRef.current || submitLock.current) return;
+    submitLock.current = true;
     setBusy(true);
     setMessage(null);
 
@@ -195,7 +228,7 @@ export function GalleryEditor({
         String(formData.get("altText") ?? "").trim() ||
         title ||
         "Beymert galeri görseli";
-      const selectedFile = fileRef.current?.files?.[0];
+      const selectedFile = selectedPhoto;
 
       if (
         !["draft", "published", "archived"].includes(status) ||
@@ -277,6 +310,8 @@ export function GalleryEditor({
 
         setPreviewPath(uploaded?.storagePath ?? media?.storagePath ?? null);
         clearLocalPreview();
+        setSelectedPhoto(null);
+        setDrafts([]);
         if (fileRef.current) fileRef.current.value = "";
         setStatusValue(status);
         setMessage("Galeri öğesi güncellendi.");
@@ -316,12 +351,14 @@ export function GalleryEditor({
           : "Galeri öğesi kaydedilemedi.",
       );
     } finally {
+      submitLock.current = false;
       setBusy(false);
     }
   }
 
   return (
     <form action={(formData) => void onSubmit(formData)} className="space-y-6">
+      {crop.dialog}
       {message ? (
         <div
           role="status"
@@ -456,12 +493,12 @@ export function GalleryEditor({
               ref={fileRef}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
-              onChange={(event) =>
-                updateLocalPreview(event.target.files?.[0])
-              }
+              disabled={busy || choosing}
+              onChange={(event) => void chooseWithCrop(event.target.files?.[0])}
               className="sr-only"
             />
           </label>
+          {media && previewPath === media.storagePath && !selectedPhoto ? <div className="mt-3"><ExistingImageCropButton mediaId={media.id} storagePath={media.storagePath} family="gallery" disabled={busy || choosing} /></div> : null}
           <p className="mt-2 text-xs leading-5 text-muted">
             JPEG, PNG, WebP veya AVIF · en fazla 8 MB
           </p>
@@ -471,7 +508,7 @@ export function GalleryEditor({
       <div className="flex flex-wrap gap-3 border-t border-border pt-6">
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || choosing}
           className="min-h-11 rounded-control bg-primary px-5 font-extrabold text-white shadow-soft transition hover:bg-primary-hover disabled:opacity-50"
         >
           {busy
