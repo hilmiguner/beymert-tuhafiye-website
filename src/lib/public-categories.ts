@@ -118,7 +118,7 @@ export const getPublicCategories = cache(
         return fallbackCategories;
       }
 
-      const cropIndex = await loadPublicCropIndex(supabase, data.flatMap((row) => row.media_assets ? [row.media_assets.id] : []));
+      const cropIndex = await loadPublicCropIndex();
       const rowsById = new Map(data.map((row) => [row.id, row]));
       const metadata = new Map<
         string,
