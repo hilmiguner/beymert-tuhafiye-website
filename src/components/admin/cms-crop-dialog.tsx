@@ -29,6 +29,7 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [profileId, setProfileId] = useState("");
+  const [preferredViewport] = useState(() => typeof window === "undefined" ? "desktop" : window.innerWidth >= 1024 ? "desktop" : window.innerWidth >= 640 ? "tablet" : "mobile");
   const [rect, setRect] = useState<CropRect | null>(null);
   const [saved, setSaved] = useState<ImageCropRow | null>(null);
   const [readKey, setReadKey] = useState("");
@@ -89,7 +90,10 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
     const size = file ? optimizedMasterSize(loaded.width, loaded.height) : loaded;
     return cropProfiles(input.family, size.width, size.height);
   }, [input.family, loaded, file]);
-  const profile = profiles.find((candidate) => cropProfileKey(candidate) === profileId) ?? profiles[0];
+  const preferredContext = input.family === "product" ? "product-hero" : input.family === "category" ? "category-card" : input.family === "concept" ? "concept-hero" : "gallery-tile";
+  const profile = profiles.find((candidate) => cropProfileKey(candidate) === profileId)
+    ?? profiles.find((candidate) => candidate.context === preferredContext && candidate.viewport === preferredViewport)
+    ?? profiles[0];
   const key = profile ? cropProfileKey(profile) : "";
   const frame = loaded && profile ? { sourceWidth: loaded.width, sourceHeight: loaded.height, aspect: profile.aspect } : null;
   const source: CropSource | null = existing && loaded ? { path: existing.storagePath, width: loaded.width, height: loaded.height } : null;
