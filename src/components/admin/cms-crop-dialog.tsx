@@ -4,12 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ImageCropEditor } from "@/components/admin/image-crop-editor";
-import { cropProfiles, cropProfileKey, optimizedMasterSize, type CropFamily, type CropProfile } from "@/lib/cms-crop-profiles";
-import { cropForSource, readImageCrop, resetImageCrop, saveImageCrop, type CropSelection, type CropSource, type ImageCropRow } from "@/lib/cms-image-crops";
+import { cropProfiles, cropProfileKey, optimizedMasterSize, type CropFamily, type CropDraft } from "@/lib/cms-crop-profiles";
+import { cropForSource, readImageCrop, resetImageCrop, saveImageCrop, type CropSource, type ImageCropRow } from "@/lib/cms-image-crops";
 import { normalizeCrop, type CropRect } from "@/lib/image-crop-geometry";
 import { createClient } from "@/lib/supabase/client";
 
-export type CropDraft = { profile: CropProfile; selection: CropSelection };
 type Existing = { mediaId: string; storagePath: string };
 type Input = { file: File; family: CropFamily } | { existing: Existing; family: CropFamily };
 type Loaded = { url: string; width: number; height: number };
@@ -182,7 +181,8 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
         {existing ? <>
           <button type="button" disabled={!frame || waiting || busy} onClick={() => void persist()} className="min-h-11 rounded-control bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-40">Kırpmayı Kaydet</button>
           <button type="button" disabled={!saved || waiting || busy} onClick={() => void persist(true)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold disabled:opacity-40">Kayıtlı Kırpmayı Kaldır</button>
-        </> : <button type="button" disabled={!loaded} onClick={() => onDone(drafts)} className="min-h-11 rounded-control bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-40">{drafts.length ? "Seçimleri Onayla" : "Kırpmadan Devam Et"}</button>}
+        </> : <button type="button" disabled={!loaded} onClick={() => { if (profile && frame) onDone([...drafts.filter((draft) => cropProfileKey(draft.profile) !== key), { profile, selection: { frame, rect: normalizeCrop(frame, rect) } }]); }} className="min-h-11 rounded-control bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-40">Kırpmayı Onayla</button>}
+        {file && loaded ? <button type="button" onClick={() => onDone(drafts)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold">{drafts.length ? "Yalnız Eklenen Alanlarla Devam Et" : "Kırpmadan Devam Et"}</button> : null}
         <button type="button" disabled={busy} onClick={() => onDone(null)} className="min-h-11 rounded-control border border-border px-4 text-sm font-extrabold">İptal</button>
       </div>
     </dialog>, document.body,
@@ -191,12 +191,13 @@ function CropDialog({ input, onDone }: { input: Input; onDone: (drafts: CropDraf
 
 /** Sequential file dialogs resolve before any upload starts; cancellation aborts the batch. */
 export function useNewImageCrop(family: CropFamily) {
-  const [request, setRequest] = useState<{ file: File } | null>(null);
+  const [request, setRequest] = useState<{ file: File; id: number } | null>(null);
+  const serial = useRef(0);
   const pending = useRef<((drafts: CropDraft[] | null) => void) | null>(null);
   useEffect(() => () => { pending.current?.(null); pending.current = null; }, []);
   function choose(file: File): Promise<CropDraft[] | null> {
     if (pending.current) return Promise.resolve(null);
-    return new Promise((resolve) => { pending.current = resolve; setRequest({ file }); });
+    return new Promise((resolve) => { pending.current = resolve; setRequest({ file, id: ++serial.current }); });
   }
   function finish(drafts: CropDraft[] | null) {
     const resolve = pending.current;
@@ -206,7 +207,7 @@ export function useNewImageCrop(family: CropFamily) {
   }
   return {
     choose,
-    dialog: request ? <CropDialog key={request.file.name + request.file.lastModified} input={{ file: request.file, family }} onDone={finish} /> : null,
+    dialog: request ? <CropDialog key={request.id} input={{ file: request.file, family }} onDone={finish} /> : null,
   };
 }
 
