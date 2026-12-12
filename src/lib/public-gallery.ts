@@ -40,7 +40,7 @@ export const getPublicGalleryItems = cache(
         return fallbackGalleryItems;
       }
 
-      const cropIndex = await loadPublicCropIndex(supabase, data.flatMap((row) => row.media_assets ? [row.media_assets.id] : []));
+      const cropIndex = await loadPublicCropIndex();
       return data
         .filter((row) => row.media_assets)
         .map((row) => {
