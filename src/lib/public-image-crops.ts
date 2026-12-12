@@ -1,25 +1,37 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { cropContexts, cropViewports, cropForSource, readPublicImageCrops, type ImageCropRow, type CropContext, type CropViewport } from "@/lib/cms-image-crops";
+import { cache } from "react";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { cropContexts, cropViewports, cropForSource, isCropSchemaUnavailable, type ImageCropRow, type CropContext, type CropViewport } from "@/lib/cms-image-crops";
 import type { PublicImageCrop } from "@/lib/public-image-crop-layout";
-import type { Database } from "@/types/database";
-
-type Client = SupabaseClient<Database>;
 type Index = Map<string, ImageCropRow[]>;
 
-export async function loadPublicCropIndex(client: Client, mediaIds: readonly string[]): Promise<Index> {
+/** One request-scoped index for all catalogue adapters. Only RLS-visible rows
+ * are fetched, with deterministic pagination below PostgREST's row limit. */
+export const loadPublicCropIndex = cache(async (): Promise<Index> => {
   const index: Index = new Map();
+  const client = createPublicSupabaseClient();
+  if (!client) return index;
   try {
-    for (const row of await readPublicImageCrops(client, mediaIds)) {
-      const current = index.get(row.media_id) ?? [];
-      current.push(row);
-      index.set(row.media_id, current);
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await client.from("cms_image_crops").select("*")
+        .order("media_id").order("context").order("viewport").range(offset, offset + pageSize - 1);
+      if (isCropSchemaUnavailable(error)) return new Map();
+      if (error) throw error;
+      const rows = data ?? [];
+      for (const row of rows) {
+        const current = index.get(row.media_id) ?? [];
+        current.push(row);
+        index.set(row.media_id, current);
+      }
+      if (rows.length < pageSize) break;
     }
+    return index;
   } catch {
     // The published catalogue is authoritative even if optional crop metadata is unavailable.
     console.warn("CMS image crop metadata could not be read; retaining original image rendering.");
+    return new Map();
   }
-  return index;
-}
+});
 
 export function publicCropsFor(index: Index, mediaId: string, path: string, width: number | null, height: number | null,
   family: "product" | "category" | "concept" | "gallery"): readonly PublicImageCrop[] | undefined {
