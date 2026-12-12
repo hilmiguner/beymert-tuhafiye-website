@@ -1,6 +1,6 @@
 # CMS image crop — integration milestone
 
-Status: draft foundation, not a release candidate. The shared geometry, interactive editor and geometry QA exist; upload/edit persistence and public rendering are not connected yet.
+Status: draft foundation and persistence contract, not a release candidate. Shared geometry/editor, typed persistence and schema draft exist; local database acceptance, upload/edit wiring and public rendering are pending.
 
 ## Owner requirements
 
@@ -38,3 +38,16 @@ Schema migration, public read policies, admin-only updates, typed data adapters,
 - [ ] Browser QA: mouse, touch, keyboard, EXIF, small/large/portrait/landscape/transparent images; invalid source and upload error, multi-file abort, re-open and save.
 - [ ] Existing responsive WebP loader, upload sizes, cache behavior and regression tests unchanged.
 - [ ] Complete local lint/typecheck/qa:images/qa:catalog/qa:hero/qa:seo/build/smoke, then exactly one milestone Quality Gate per CI_BATCH_POLICY. Production migration/merge/deployment only after appropriate owner approval.
+
+
+## Stage 2 — persistence contract (12 Dec 2026)
+
+- Draft SQL: `supabase/schema-drafts/cms-image-crops.sql` (not automatically applied). Separate `public.cms_image_crops` table keyed by media ID, display context, viewport. No changes to media_assets, relationships, publication status, stored images, or image sizes. RLS permits admin-only mutation through existing private.is_cms_admin; anonymous reads require a current source and a published usage in the same family. No new security-definer function.
+- Coordinates normalized against the retained decoded master, strict bounds and locked pixel aspect at SQL and TS boundaries. Source metadata must match the current asset; a source row lock guards concurrent changes. Every successful write rotates a UUID revision; insert conflict, revision-guarded update and reset reject stale clients. Source changes hide obsolete crops rather than reapplying them to different pixels. Reset deletes only one crop row; media deletion cascades crop metadata.
+- `src/lib/cms-image-crops.ts` provides typed read/save/reset, exact-context/source validation, and optional batched public lookup. Missing crop schema returns empty results only for public lookup; admin reads and unexpected errors fail explicitly. No public adapter or admin UI uses the new table yet.
+- Four persistence contract tests PASS (Node 22.16, local TypeScript 5.8 transpilation, exact Git blob SHA verification: source 352d73f0d5b7aa280c2082dca5c7bec34f3d1034, tests bfdf17dac8e9e475eaf3255673aa5f941b2a2a42). Mock client only; this is not a real database/RLS or full repository typecheck result. Both crop suites are included in qa:images.
+- Eighteen pgTAP acceptance assertions staged in `supabase/tests/cms_image_crops_test.sql`. They require a fresh isolated local Supabase database with the existing migrations and the new crop schema. No PostgreSQL, Docker or Supabase CLI was available in the editing environment; registry resolution was unavailable. SQL tests NOT RUN. Never use the live project for these fixtures.
+
+### Migration promotion gate
+
+On an isolated local clone with Docker and Supabase CLI, inspect CLI help/version, then run `supabase migration new cms_image_crops` to generate the timestamped file; copy the exact draft SQL into that new file. Inspect the generated diff. Run the local migration chain and `supabase test db` on an isolated disposable database, then check local advisors and regenerate types against the verified schema. Do not run db push, db reset against a linked database, or use production credentials. Commit the generated migration and test evidence to PR #61 before the final Quality Gate. Schema application to production requires separate explicit authorization; existing public code remains compatible before and after an empty table is added.
