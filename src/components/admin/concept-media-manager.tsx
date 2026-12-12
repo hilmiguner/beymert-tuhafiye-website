@@ -62,6 +62,7 @@ export function ConceptMediaManager({
       setMessage(
         "Yalnızca JPEG, PNG, WebP veya AVIF yükleyin. Her dosya en fazla 8 MB olabilir.",
       );
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
@@ -89,7 +90,7 @@ export function ConceptMediaManager({
       let nextOrder =
         items.reduce((max, item) => Math.max(max, item.sortOrder), -1) + 1;
       let shouldSetCover = items.length === 0;
-      const uploadedItems: ConceptMediaItem[] = [];
+
 
       for (const [index, file] of selected.entries()) {
         const upload = await uploadCmsPhoto(supabase, file, `concepts/${conceptId}`);
@@ -147,29 +148,26 @@ export function ConceptMediaManager({
           }
         }
 
-        uploadedItems.push({
+        const linkedItem = {
           mediaId: asset.id,
           storagePath: path,
           altText,
           sortOrder: nextOrder,
           isCover: shouldSetCover,
-        });
+        };
+        setItems((current) => [...current, linkedItem].sort((a, b) => a.sortOrder - b.sortOrder));
 
         nextOrder += 1;
         shouldSetCover = false;
       }
 
-      setItems((current) =>
-        [...current, ...uploadedItems].sort(
-          (a, b) => a.sortOrder - b.sortOrder,
-        ),
-      );
       setMessage("Fotoğraflar yüklendi.");
       router.refresh();
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Fotoğraflar yüklenemedi.",
       );
+      router.refresh();
     } finally {
       if (inputRef.current) inputRef.current.value = "";
       uploadLock.current = false;
